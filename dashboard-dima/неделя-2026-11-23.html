@@ -1,0 +1,145 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Неделя 23–29 ноября 2026 · Входящие</title><style>/* Вариант B — «Аврора» */
+:root{
+--bg:#0a0b1a;--surface:rgba(255,255,255,.045);--surface-solid:#14162b;--surface-2:rgba(255,255,255,.07);
+--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.16);
+--head:#ffffff;--strong:#f3f4ff;--text:#d6d9ee;--text-2:#b3b8d6;--text-3:#9298bd;
+--blue:#9db8ff;--on-blue:#0b1030;--green:#6ee7b7;--gold:#fcd34d;--red:#fda4af;--violet:#c4b5fd;
+--k-type:#e0e4ff;--k-src:#f9a8d4;--k-time:#a5f3fc;
+--radius:20px;color-scheme:dark;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",ui-rounded,"Segoe UI",sans-serif;
+--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+html{background:var(--bg)}
+body{color:var(--text);font:16px/1.6 var(--font);-webkit-text-size-adjust:100%;min-height:100vh;
+background:
+radial-gradient(520px 340px at 0% 0%,rgba(139,92,246,.30),transparent 70%),
+radial-gradient(460px 300px at 100% 40px,rgba(56,189,248,.20),transparent 70%),
+radial-gradient(600px 400px at 50% 110%,rgba(236,72,153,.10),transparent 70%),
+var(--bg);background-repeat:no-repeat}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{color:var(--head);font:750 clamp(25px,6.4vw,34px)/1.15 var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.wrap>h1{background:linear-gradient(100deg,#ffffff 20%,#d9ccff 60%,#bfe6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--text-3);font-size:14px;margin:-2px 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:18px;font-size:14px}
+.top a{color:var(--text-2);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;min-height:40px;display:inline-flex;align-items:center;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 18px;margin:-8px -10px 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.f{flex:none;font:600 14px var(--font);padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.f b{font-weight:700;margin-left:6px;opacity:.7}
+.fr{position:absolute;opacity:0;pointer-events:none}
+#f0:checked~.filters label[for=f0],#f1:checked~.filters label[for=f1],#f2:checked~.filters label[for=f2],#f3:checked~.filters label[for=f3],#f4:checked~.filters label[for=f4],#f5:checked~.filters label[for=f5],#f6:checked~.filters label[for=f6]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);box-shadow:0 6px 20px -6px rgba(157,184,255,.7)}
+#f1:checked~.list .tile:not([data-cat="AI"]){display:none}
+#f2:checked~.list .tile:not([data-cat="Железо"]){display:none}
+#f3:checked~.list .tile:not([data-cat="Контент и соцсети"]){display:none}
+#f4:checked~.list .tile:not([data-cat="Дизайн и сайты"]){display:none}
+#f5:checked~.list .tile:not([data-cat="Tools"]){display:none}
+#f6:checked~.list .tile:not([data-cat="Без темы"]){display:none}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.tile{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;position:relative;
+background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 55%);border:1px solid var(--line);border-radius:var(--radius);
+padding:16px 16px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -18px rgba(0,0,0,.8);overflow:hidden}
+.tile::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;
+background:radial-gradient(closest-side,var(--glow),transparent);opacity:.55;pointer-events:none}
+.tile--red{border-left:2px solid rgba(253,164,175,.7)}.tile--gold{border-left:2px solid rgba(252,211,77,.7)}
+.tile--green{border-left:2px solid rgba(110,231,183,.7)}.tile--violet{border-left:2px solid rgba(196,181,253,.7)}
+.tile>summary{list-style:none;cursor:pointer;position:relative;z-index:1}.tile>summary::-webkit-details-marker{display:none}
+.tile .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding-right:118px}
+.tile .time{position:absolute;top:0;right:0;margin:0;font:600 12.5px/1 var(--mono);color:var(--k-time);padding:6px 9px;border-radius:999px;background:rgba(165,243,252,.07)}
+.tile .t{color:var(--head);font:700 17.5px/1.3 var(--display);margin-bottom:6px;letter-spacing:-.01em}
+.tile .s{color:var(--text-2);font-size:14.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile .more{display:inline-block;margin-top:12px;font-size:13px;font-weight:650;color:var(--blue);padding:6px 12px;border-radius:999px;background:rgba(157,184,255,.10);border:1px solid rgba(157,184,255,.22)}
+.tile[open] .more{display:none}.tile[open] .s{-webkit-line-clamp:unset}
+.tile .open{margin-top:12px;border-top:1px solid var(--line);padding-top:4px;position:relative;z-index:1}
+.tile .open .card{margin-top:12px;padding:14px 12px}
+.chip{font-size:12.5px;line-height:1;padding:6px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line);white-space:nowrap}
+.tile{--c:#e2e8f0;--g1:#475569;--g2:#64748b;--glow:rgba(148,163,184,.25)}
+.tile[data-cat="AI"]{--c:#f5d0fe;--g1:#a855f7;--g2:#ec4899;--glow:rgba(168,85,247,.45)}
+.tile[data-cat="Контент и соцсети"]{--c:#ffe4e6;--g1:#f43f5e;--g2:#fb923c;--glow:rgba(244,63,94,.38)}
+.tile[data-cat="Tools"]{--c:#e0f2fe;--g1:#0ea5e9;--g2:#6366f1;--glow:rgba(14,165,233,.40)}
+.tile[data-cat="Железо"]{--c:#ffedd5;--g1:#f97316;--g2:#eab308;--glow:rgba(249,115,22,.40)}
+.tile[data-cat="Дизайн и сайты"]{--c:#ecfccb;--g1:#22c55e;--g2:#84cc16;--glow:rgba(132,204,22,.36)}
+.chip--theme{font-weight:700;color:var(--c);border:1px solid rgba(255,255,255,.18);
+background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),linear-gradient(120deg,var(--g1),var(--g2));
+text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 4px 14px -6px var(--g1)}
+.chip--type{color:var(--k-type);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.chip--type[data-v="идея"]{color:#fde68a;border-color:rgba(251,191,36,.35)}
+.chip--type[data-v="видео"],.chip--type[data-v="рилс"]{color:#fca5a5;border-color:rgba(248,113,113,.35)}
+.chip--type[data-v="репозиторий"]{color:#c4b5fd;border-color:rgba(167,139,250,.35)}
+.chip--src{color:var(--k-src);background:rgba(249,168,212,.08);border:1px solid rgba(249,168,212,.35)}
+.chip--src[data-v="Telegram"]{color:#7cc7ff;border-color:rgba(56,170,240,.45);background:rgba(56,170,240,.12)}
+.chip--src[data-v="YouTube"]{color:#ff8a8a;border-color:rgba(255,72,72,.45);background:rgba(255,72,72,.12)}
+.chip--src[data-v="Instagram"]{color:#ff9ad5;border-color:rgba(236,72,153,.5);background:linear-gradient(90deg,rgba(236,72,153,.16),rgba(249,115,22,.12))}
+.chip--src[data-v="Threads"]{color:#e5e7eb;border-color:rgba(229,231,235,.35);background:rgba(229,231,235,.08)}
+.chip--src[data-v="Web"]{color:#5eead4;border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.1)}
+.chip--src[data-v="своё"]{color:#fcd34d;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.sec{color:var(--head);font:700 18px var(--display);letter-spacing:-.01em;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.sec b{font:700 13px var(--font);color:var(--on-blue);background:linear-gradient(120deg,#c4b5fd,#9db8ff);padding:4px 10px;border-radius:999px}
+.meta{color:var(--text-3);font-size:14px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 16px;border-radius:999px;
+background:linear-gradient(120deg,#c4b5fd,#9db8ff);color:var(--on-blue);font-weight:700;text-decoration:none;font-size:14.5px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 60%);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:12px}
+.card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;color:#c9d6ff}
+.card--lead{background:linear-gradient(160deg,rgba(157,184,255,.16),rgba(196,181,253,.06) 60%);border-color:rgba(157,184,255,.3)}
+.card--lead p{color:var(--strong);font-size:15.5px}
+.quote{background:linear-gradient(160deg,rgba(196,181,253,.12),rgba(255,255,255,.02) 60%)}
+.quote p{color:var(--text-2);font-style:italic;font-size:14.5px}
+.foot{color:var(--text-3);font-size:12.5px;margin-top:28px;line-height:1.5}
+@media (max-width:420px){.tile{padding-left:14px;padding-right:12px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="index.html">Все дни</a></div>
+<h1>Неделя 23–29 ноября</h1>
+<p class="sub">23–29 ноября 2026 · записей: 11 · ждёт разбора: 11 (плюс 2 старые тестовые от 14.10)</p>
+<input type="radio" name="f" id="f0" class="fr" checked>
+<input type="radio" name="f" id="f1" class="fr">
+<input type="radio" name="f" id="f2" class="fr">
+<input type="radio" name="f" id="f3" class="fr">
+<input type="radio" name="f" id="f4" class="fr">
+<input type="radio" name="f" id="f5" class="fr">
+<input type="radio" name="f" id="f6" class="fr">
+<div class="filters">
+  <label class="f" for="f0">Все<b>11</b></label>
+  <label class="f" for="f1">AI<b>3</b></label>
+  <label class="f" for="f2">Железо<b>2</b></label>
+  <label class="f" for="f3">Контент и соцсети<b>1</b></label>
+  <label class="f" for="f4">Дизайн и сайты<b>1</b></label>
+  <label class="f" for="f5">Tools<b>1</b></label>
+  <label class="f" for="f6">Без темы<b>3</b></label>
+</div>
+
+<div class="list">
+<h2 class="sec">Ждёт разбора<b>11</b></h2>
+<div class="grid">
+
+<details class="tile tile--green" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="видео">видео</span><span class="chip chip--src" data-v="YouTube">YouTube</span><span class="time">29.11 · 18:44</span></div><div class="t">Google снова в игре: Gemini 4 Neon против Claude Opus</div><div class="s">Обзор линейки Gemini 4 (Argon, Hydrogen, Neon, Carbon) и практическое сравнение Gemini 4 Neon с Claude Opus в бизнес-задачах (3D-симуляторы, дизайн интерьеров, нарезка вебинаров, видеомонтаж, тарифы API).</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Алекс Кидель — ИИ Катализатор (@ai-katalizator) · 2026-11-29 18:44 · куда: знания</div><a class="btn" href="https://youtu.be/oRMDmEN_5DY?si=TgQ3VX_sOfh8oEzm" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Главный вывод автора: Gemini 4 Neon закрывает видео, звук, картинки и монтаж в одном окне быстрее и минимум на 25% дешевле без риска банов, тогда как Claude остаётся сильнее в сложной редактуре текстов и узком кодинге.</p></section><section class="card"><h2>Зачем</h2><p>Сравнить Gemini 4 Neon и Claude Opus для рабочих процессов студии (контент-завод, видео, 3D/интерьеры) и подстраховки от блокировок Claude (версия агента).</p></section></div></details>
+
+<details class="tile tile--green" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="рилс">рилс</span><span class="chip chip--src" data-v="Instagram">Instagram</span><span class="time">27.11 · 17:47</span></div><div class="t">Claude чертит электрику в AutoCAD через MCP</div><div class="s">Рилс о подключении Claude к AutoCAD через MCP для проектирования электрики по нормам РФ: планы освещения, розеточные сети и спецификация на базе заданного контекста.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Тёма Романов | ИИ в реальном секторе · 2026-11-27 17:47 · куда: знания</div><a class="btn" href="https://www.instagram.com/reel/DfZbY9KtkCQ/?gwpx=MXQ4NGR0YTZ3OWhsZQ==" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Агенту дают план этажа, библиотеку обозначений, образцы РД и правила маркировки; он проводит групповые линии, расставляет светильники и розетки, собирает планы и спецификацию, а инженер проверяет расчёты и защиту линий.</p></section><section class="card"><h2>Зачем</h2><p>Идея связки Claude + CAD через MCP для автоматизации планов электрики и спецификаций — пригодится для проекта interior и как кейс ИИ в реальном секторе (версия агента).</p></section></div></details>
+
+<details class="tile tile--gold" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="Web">Web</span><span class="time">27.11 · 01:21</span></div><div class="t">RemPlanner — разбор для проекта interior</div><div class="s">Русскоязычный браузерный сервис для планировок ремонта, технических чертежей и авто-смет материалов. Силён как ручной эталон техкомплекта для INTERIOR, но без API и с платным экспортом PDF/DXF.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">2026-11-27 01:21 · куда: проект</div><a class="btn" href="https://remplanner.ru" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>RemPlanner — облачный планировщик ремонта под технические чертежи для строителей (электрика, сантехника, полы, автоматические развёртки стен) и авто-смету. Для INTERIOR — хороший ручной референс, но не база под автоматизацию.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>Посмотри что за программа Rem Planner хочу её попробовать в своем проекте interior. RemPlanner</p></section></div></details>
+
+<details class="tile tile--gold" data-cat="AI"><summary><div class="row"><span class="chip chip--theme" data-v="AI">AI</span><span class="chip chip--type" data-v="идея">идея</span><span class="chip chip--src" data-v="своё">своё</span><span class="time">27.11 · 00:58</span></div><div class="t">Живой ассистент на встречах Zoom с картой разговора</div><div class="s">Ассистент в прямом эфире слушает Zoom (BlackHole) или живую встречу (Cardputer), сверяет с планом разговора, даёт подсказки и сам рисует карту разговора или карту бизнеса собеседника.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Дима · 2026-11-27 00:58 · куда: проект</div><section class="card card--lead"><h2>Суть</h2><p>Расшифровка кусками через Whisper, раз в минуту сверка с планом и контекстом клиента (<code>brand/</code>), подсказки в боковом окне, мозгоштурм по алгоритму Димы и живая схема (Mermaid / mind map), которую можно показать в Zoom.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>Можно в прямом эфире зум вести, он сразу слушает, транскрибирует и грузит моему ассистенту… делать сразу блок-схему, и схема будет рисоваться сама в прямом эфире. Карта разговора или карта бизнеса человека. Во, это круто!</p></section></div></details>
+
+<details class="tile tile--gold" data-cat="Железо"><summary><div class="row"><span class="chip chip--theme" data-v="Железо">Железо</span><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="своё">своё</span><span class="time">27.11 · 00:48</span></div><div class="t">Cardputer ADV: разбор — что купить и как использовать</div><div class="s">Что умеет M5Stack Cardputer ADV с проектом автора (диктовка, запись встреч по голосам, вопросы Claude, команды Mac, беспроводной микрофон), что такое антенны и LoRa, что заказывать.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Claude (IT-ADMIN) · 2026-11-27 00:48 · куда: проект</div><a class="btn" href="https://shop.m5stack.com/products/m5stack-cardputer-adv-version-esp32-s3" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Покупать строго <code>K132-Adv</code> ($29.90). LoRa/Mesh Kit ($48) к диктовке отношения не имеет — это связь без сети (Meshtastic). Перед установкой сервера на Mac — проверка домашнего Wi-Fi через IT-admin/Codex и <code>vendor-import</code>.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>Хочу про него всё знать, заказать его и понять, для чего он мне используется… Сохрани этот разбор рядом с исходной, пригодится, когда буду делать обзор этой штуке.</p></section></div></details>
+
+<details class="tile tile--green" data-cat="Дизайн и сайты"><summary><div class="row"><span class="chip chip--theme" data-v="Дизайн и сайты">Дизайн и сайты</span><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="Threads">Threads</span><span class="time">26.11 · 16:41</span></div><div class="t">Скилл Blueprint: 3D-квартира из планировки в Blender</div><div class="s">Бесплатный скилл Blueprint (github.com/Nyxera0x/blueprint) для Claude Code + Blender: по планировке, эскизу от руки или 3–4 картинкам собирает 3D-квартиру и рендерит ролик сборки.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Dmitry Dor (@dimastdv) · 2026-11-26 16:41 · куда: знания</div><a class="btn" href="https://www.threads.com/@dimastdv/post/DgNCBdMDYxX" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Claude генерирует Python-скрипт для Blender: стены, двери и мебель создаются отдельными 3D-объектами прямо поверх чертежа, на выходе — анимационный ролик сборки.</p></section><section class="card"><h2>Зачем</h2><p>Попробовать скилл для 3D-визуализации планировок и интерьеров в Claude Code + Blender (версия агента).</p></section></div></details>
+
+<details class="tile tile--green" data-cat="AI"><summary><div class="row"><span class="chip chip--theme" data-v="AI">AI</span><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="Instagram">Instagram</span><span class="time">26.11 · 16:32</span></div><div class="t">5 ИИ-агентов спроектировали инженерку квартиры</div><div class="s">Карусель из 8 слайдов про мультиагентный кейс: 5 параллельных агентов + 6-й координатор развели инженерку квартиры 145 м², устранили 11 коллизий и прошли 64 проверки норм.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Денис Шамсутдинов (@kub_studio) · 2026-11-26 16:32 · куда: знания</div><a class="btn" href="https://www.instagram.com/p/DfroiYSErh5/?fqnt=cmptd2FscHc5Mnc0" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Упаковка мультиагентного кейса в карусель (5 изолированных агентов + координатор, сокращение ожидания горячей воды со 139 с до 5,6 с) + на 8-м слайде схема агентской инфраструктуры автора (Claude Code + сервер в Telegram 24/7).</p></section><section class="card"><h2>Зачем</h2><p>Референс упаковки мультиагентного кейса в карусель и схема архитектуры команды ИИ-агентов (версия агента).</p></section></div></details>
+
+<details class="tile tile--gold" data-cat="Железо"><summary><div class="row"><span class="chip chip--theme" data-v="Железо">Железо</span><span class="chip chip--type" data-v="репозиторий">репозиторий</span><span class="chip chip--src" data-v="Telegram">Telegram</span><span class="time">26.11 · 13:36</span></div><div class="t">Cardputer Voice AI — голосовой AI-терминал на M5Stack Cardputer ADV</div><div class="s">Архив MIT-проекта: прошивка под Cardputer ADV (K132-Adv) + Python-сервер на Mac (mlx-whisper, диаризация sherpa-onnx, claude CLI по подписке, режим микрофона BlackHole, команды macOS).</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Adel Kadyrov (HARSH.TIMES / @harsh.times) · 2026-11-26 13:36 · куда: проект</div><a class="btn" href="https://shop.m5stack.com/products/m5stack-cardputer-adv-version-esp32-s3" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Исходная запись с архивом <code>cardputer-voice-ai.zip</code> для карманного голосового AI-терминала; дополнена подробным разбором от 27.11 00:48.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>О чём тут речь? Распакуй zip-архив, посмотри, что там внутри, как я могу это использовать и что нужно докупить. Хочу оптимизировать наговаривание текста при работе.</p></section></div></details>
+
+<details class="tile tile--gold" data-cat="Контент и соцсети"><summary><div class="row"><span class="chip chip--theme" data-v="Контент и соцсети">Контент и соцсети</span><span class="chip chip--type" data-v="идея">идея</span><span class="chip chip--src" data-v="Telegram">Telegram</span><span class="time">26.11 · 13:33</span></div><div class="t">Анализ Reels через Apify и мониторинг площадок</div><div class="s">Промпт и схема анализа Reels через Claude + Apify MCP (метрики, раскадровка первых 10 сек, транскрипт с таймкодами, 6-блочная структура, HTML-дашборд) + план подключить Apify API.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">2026-11-26 13:33 · куда: проект</div><section class="card card--lead"><h2>Суть</h2><p>Замена $29-парсеров через Claude + Apify + локальный Whisper (~$10) и план Димы подключить Apify API для тематического мониторинга Instagram, Telegram и Яндекса (или собрать отдельный инструмент).</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>Разобрать, как это делается… Главное не забыть подключить API, хочу делать исследования по тематикам, следить за Инстаграмом, Телеграмом, Яндексом. Сохранить промпт и, возможно, написать отдельный инструмент.</p></section></div></details>
+
+<details class="tile tile--gold" data-cat="AI"><summary><div class="row"><span class="chip chip--theme" data-v="AI">AI</span><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="Instagram">Instagram</span><span class="time">25.11 · 15:12</span></div><div class="t">ИИ-агент Claude в WhatsApp через Kapso</div><div class="s">Карусель из 8 слайдов о запуске Claude с собственным номером WhatsApp через Kapso (Cloud API, скиллы gokapso/agent-skills, WhatsApp Flows). Пошаговый гайд вынесен в Telegram автора.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">Михаил Гологан (@gologan_ai) · 2026-11-25 15:12 · куда: знания</div><a class="btn" href="https://www.instagram.com/p/DferYcgkYBu/?img_index=8&amp;lqvp=em9waHd1emQ1c3Nr" target="_blank" rel="noopener">Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Подключение номера за 2 минуты через Kapso, установка скиллов <code>gokapso/agent-skills</code> в Claude Code, отправка за 11 строк кода + вебхук на приём, встроенные формы WhatsApp Flows и live-логи API.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>Очень понравилась тема, хочу разобрать, как настроить агента в WhatsApp, по ссылке в Telegram пройду сам и посмотрю, какие ещё материалы забрать.</p></section></div></details>
+
+<details class="tile tile--green" data-cat="Tools"><summary><div class="row"><span class="chip chip--theme" data-v="Tools">Tools</span><span class="chip chip--type" data-v="идея">идея</span><span class="chip chip--src" data-v="своё">своё</span><span class="time">25.11 · 15:10</span></div><div class="t">Гайд по деконструктору для витрины</div><div class="s">Тестовая проверка входящих: идея сделать гайд по деконструктору для витрины.</div><span class="more">Открыть</span></summary><div class="open"><div class="meta">2026-11-25 15:10 · куда: проект</div><section class="card card--lead"><h2>Суть</h2><p>Тестовая проверка входящих: идея сделать гайд по деконструктору (в диктовке: «по реконструкторов») для витрины.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>Проверка входящих идея сделать гайд по реконструкторов для витрины</p></section></div></details>
+
+</div>
+</div>
+
+<p class="foot">Другие статусы за неделю: В работе (0) · Разобрано (0) · Применено (0) · В архиве (0).<br>
+Примечание: файл собран в режиме Workspace без запуска <code>build_dashboard.py</code> и без <code>git commit</code> (полные слайды и вложения — в дневных дашбордах). Для автоматической сборки скриптом и коммита этому крону нужен <code>permission_mode = "full"</code> в <code>untether.toml</code>.</p>
+</main></body></html>

@@ -1,0 +1,478 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Входящие · 2026-11-30</title><style>/* Вариант B — «Аврора»: мягкое свечение и стекло без размытия. Полупрозрачные слои над цветным небом. */
+:root{
+--bg:#0a0b1a;--surface:rgba(255,255,255,.045);--surface-solid:#14162b;--surface-2:rgba(255,255,255,.07);
+--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.16);
+--head:#ffffff;--strong:#f3f4ff;--text:#d6d9ee;--text-2:#b3b8d6;--text-3:#9298bd;
+--blue:#9db8ff;--on-blue:#0b1030;--green:#6ee7b7;--gold:#fcd34d;--red:#fda4af;--violet:#c4b5fd;
+--k-type:#e0e4ff;--k-src:#f9a8d4;--k-time:#a5f3fc;
+--radius:20px;color-scheme:dark;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",ui-rounded,"Segoe UI",sans-serif;
+--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+html{background:var(--bg)}
+body{color:var(--text);font:16px/1.6 var(--font);-webkit-text-size-adjust:100%;min-height:100vh;
+background:
+radial-gradient(520px 340px at 0% 0%,rgba(139,92,246,.30),transparent 70%),
+radial-gradient(460px 300px at 100% 40px,rgba(56,189,248,.20),transparent 70%),
+radial-gradient(600px 400px at 50% 110%,rgba(236,72,153,.10),transparent 70%),
+var(--bg);background-repeat:no-repeat}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+
+/* ---------- заголовки ---------- */
+h1{color:var(--head);font:750 clamp(25px,6.4vw,34px)/1.15 var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.wrap>h1{background:linear-gradient(100deg,#ffffff 20%,#d9ccff 60%,#bfe6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--text-3);font-size:14px;margin:-2px 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:18px;font-size:14px}
+.top a{color:var(--text-2);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;min-height:40px;display:inline-flex;align-items:center;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.top a.off{visibility:hidden}
+
+/* ---------- фильтр ---------- */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 18px;margin:-8px -10px 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.f{flex:none;font:600 14px var(--font);padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.f[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.f b{font-weight:700;margin-left:6px;opacity:.7}
+.fr{position:absolute;opacity:0;pointer-events:none}
+#f0:checked~.filters label[for=f0],#f1:checked~.filters label[for=f1],#f2:checked~.filters label[for=f2],#f3:checked~.filters label[for=f3],#f4:checked~.filters label[for=f4],#f5:checked~.filters label[for=f5],#f6:checked~.filters label[for=f6],#f7:checked~.filters label[for=f7],#f8:checked~.filters label[for=f8],#f9:checked~.filters label[for=f9],#f10:checked~.filters label[for=f10],#f11:checked~.filters label[for=f11],#f12:checked~.filters label[for=f12]{box-shadow:0 6px 20px -6px rgba(157,184,255,.7)}
+
+/* ---------- плитки: стекло без blur ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.tile{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;position:relative;
+background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 55%);border:1px solid var(--line);border-radius:var(--radius);
+padding:16px 16px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -18px rgba(0,0,0,.8);overflow:hidden}
+/* мягкое пятно цвета темы в углу */
+.tile::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;
+background:radial-gradient(closest-side,var(--glow),transparent);opacity:.55;pointer-events:none}
+/* приоритет — светящаяся точка-маяк в левом верхнем углу + тонкий край */
+.tile--red{border-left:2px solid rgba(253,164,175,.7)}.tile--gold{border-left:2px solid rgba(252,211,77,.7)}
+.tile--green{border-left:2px solid rgba(110,231,183,.7)}.tile--violet{border-left:2px solid rgba(196,181,253,.7)}
+.tile>summary{list-style:none;cursor:pointer;position:relative;z-index:1}.tile>summary::-webkit-details-marker{display:none}
+.tile .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tile .t{color:var(--head);font:700 17.5px/1.3 var(--display);margin-bottom:6px;letter-spacing:-.01em}
+.tile .s{color:var(--text-2);font-size:14.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile .more{display:inline-block;margin-top:12px;font-size:13px;font-weight:650;color:var(--blue);padding:6px 12px;border-radius:999px;background:rgba(157,184,255,.10);border:1px solid rgba(157,184,255,.22)}
+.tile[open] .more{display:none}.tile[open] .s{-webkit-line-clamp:unset}
+.tile .open{margin-top:12px;border-top:1px solid var(--line);padding-top:4px;position:relative;z-index:1}
+.tile .open .card{margin-top:12px}
+
+/* ---------- метки ---------- */
+.chip{font-size:12.5px;line-height:1;padding:6px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line);white-space:nowrap}
+.chip--red{color:var(--red)}.chip--gold{color:var(--gold)}.chip--green{color:var(--green)}.chip--violet{color:var(--violet)}
+.tile{--c:#e2e8f0;--g1:#475569;--g2:#64748b;--glow:rgba(148,163,184,.25)}
+.tile[data-cat="AI"]{--c:#f5d0fe;--g1:#a855f7;--g2:#ec4899;--glow:rgba(168,85,247,.45)}
+.tile[data-cat="Контент и соцсети"]{--c:#ffe4e6;--g1:#f43f5e;--g2:#fb923c;--glow:rgba(244,63,94,.38)}
+.tile[data-cat="Tools"]{--c:#e0f2fe;--g1:#0ea5e9;--g2:#6366f1;--glow:rgba(14,165,233,.40)}
+.tile[data-cat="Железо"]{--c:#ffedd5;--g1:#f97316;--g2:#eab308;--glow:rgba(249,115,22,.40)}
+.tile[data-cat="Дизайн и сайты"]{--c:#ecfccb;--g1:#22c55e;--g2:#84cc16;--glow:rgba(132,204,22,.36)}
+.tile[data-cat="Бизнес"]{--c:#fef9c3;--g1:#ca8a04;--g2:#f59e0b;--glow:rgba(234,179,8,.36)}
+.tile[data-cat="Биохакинг"]{--c:#d1fae5;--g1:#10b981;--g2:#14b8a6;--glow:rgba(16,185,129,.38)}
+/* тема — градиентная пилюля */
+/* заливка притемнена слоем 50% чёрного, чтобы светлый текст держал контраст */
+.chip--theme{font-weight:700;color:var(--c);border:1px solid rgba(255,255,255,.18);
+background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),linear-gradient(120deg,var(--g1),var(--g2));
+text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 4px 14px -6px var(--g1)}
+/* тип — матовая пилюля, нижний регистр */
+.chip--type{color:var(--k-type);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+/* площадка — розовое свечение по контуру */
+.chip--src{color:var(--k-src);background:rgba(249,168,212,.08);border:1px solid rgba(249,168,212,.35);box-shadow:0 0 12px -5px #f472b6}
+.chip--kind{color:#fde68a;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.38)}/* вид ролика: учёба · развитие · ознакомиться (30.11) */
+/* время — моно, голубое */
+.tile .time{margin-left:auto;font:600 12.5px/1 var(--mono);color:var(--k-time);padding:6px 9px;border-radius:999px;background:rgba(165,243,252,.07)}
+
+/* ---------- неделя ---------- */
+.sec{color:var(--head);font:700 18px var(--display);letter-spacing:-.01em;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.sec b{font:700 13px var(--font);color:var(--on-blue);background:linear-gradient(120deg,#c4b5fd,#9db8ff);padding:4px 10px;border-radius:999px}
+.empty{color:var(--text-3);padding:30px 0;text-align:center}
+
+/* ---------- все дни ---------- */
+.day{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 60%);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 30px -18px rgba(0,0,0,.8)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;text-decoration:none;border-bottom:1px solid var(--line)}
+.dh .d{color:var(--head);font:700 17px var(--display)}
+.dh .cnt{flex:none;min-width:34px;height:34px;padding:0 9px;border-radius:999px;background:linear-gradient(120deg,#c4b5fd,#9db8ff);color:var(--on-blue);font-weight:750;font-size:15px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -6px rgba(157,184,255,.8)}
+.its{list-style:none}
+.it a{display:grid;grid-template-columns:50px 1fr;column-gap:10px;padding:12px 16px;text-decoration:none;border-top:1px solid var(--line);border-left:2px solid transparent}
+.it:first-child a{border-top:0}
+.it--red a{border-left-color:var(--red)}.it--gold a{border-left-color:var(--gold)}.it--green a{border-left-color:var(--green)}.it--violet a{border-left-color:var(--violet)}
+.it .tm{color:var(--k-time);font:600 13px var(--mono);padding-top:3px;grid-row:span 2}
+.it .tp{color:var(--k-src);font-size:12.5px;text-transform:lowercase}
+.it .nm{color:var(--strong);font-size:15.5px;line-height:1.4}
+
+/* ---------- карточка ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.meta{color:var(--text-3);font-size:14px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;
+background:linear-gradient(120deg,#c4b5fd,#9db8ff);color:var(--on-blue);font-weight:700;text-decoration:none;font-size:15px;box-shadow:0 8px 22px -8px rgba(157,184,255,.8)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 60%);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.card h2,.fold>summary{color:var(--head);font-weight:700}
+.card h2{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;color:#c9d6ff}
+.card--lead{background:linear-gradient(160deg,rgba(157,184,255,.16),rgba(196,181,253,.06) 60%);border-color:rgba(157,184,255,.3)}
+.card--lead p{color:var(--strong);font-size:17px}
+.card p+p{margin-top:10px}
+.card ul,.card ol,.fold ul,.fold ol{padding-left:22px}.card li,.fold li{margin:6px 0}.card li::marker,.fold li::marker{color:var(--violet)}
+.fold p+p,.fold p+ul,.fold ul+p{margin-top:8px}
+strong{color:var(--strong)}
+a{color:var(--blue);overflow-wrap:anywhere}
+code{font:13px var(--mono);background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere;color:#e9e6ff}
+pre{background:rgba(5,6,18,.65);border:1px solid var(--line);border-radius:14px;padding:42px 12px 12px;overflow-x:auto;margin:10px 0;position:relative}
+pre code{background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:6px;right:6px;font:600 12px var(--font);padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-solid);color:var(--text-2);cursor:pointer}
+blockquote{border-left:2px solid var(--violet);padding:4px 0 4px 14px;color:var(--text-2);font-style:italic;margin:8px 0}
+.quote{background:linear-gradient(160deg,rgba(196,181,253,.12),rgba(255,255,255,.02) 60%)}
+.quote p{color:var(--text-2);font-style:italic}
+.todo{list-style:none;padding:0!important}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+.todo input{width:20px;height:20px;margin-top:3px;accent-color:var(--green);flex:none}
+.todo li.done span{color:var(--text-3);text-decoration:line-through}
+.fold{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px}
+.fold>summary{list-style:none;cursor:pointer;padding:15px 44px 15px 18px;position:relative;min-height:48px;font-size:16px;font-weight:650}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--violet);
+border-bottom:2px solid var(--violet);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.fold[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.fold>.body{padding:0 18px 16px}
+.fold .fold{background:rgba(255,255,255,.04);margin-top:8px}
+.section-title{color:var(--text-3);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:26px 0 2px 4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.gallery img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.files li{font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line-2);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--head);background:rgba(255,255,255,.05)}
+.foot{color:var(--text-3);font-size:12.5px;margin-top:28px}
+/* ---------- правки после проверки на 375 ---------- */
+/* время — в правом верхнем углу плитки, не уходит на отдельную строку */
+.tile>summary{position:relative}
+.tile .time{position:absolute;top:0;right:0;margin:0}
+.tile .row{padding-right:76px}
+/* неделя: время с датой длиннее — плитки недели идут сразу после заголовка .sec */
+.sec+.grid .tile .row{padding-right:118px}
+/* раскрытая плитка: карточки без двойного отступа, колонка текста шире */
+.tile .open .card{padding:14px 12px}
+.tile .open .fold>summary{padding-left:12px}
+.tile .open .fold>.body{padding:0 12px 14px}
+.tile .open .card ul,.tile .open .card ol,.tile .open .fold ul,.tile .open .fold ol{padding-left:20px}
+.tile .open .card--lead p{font-size:16px}
+@media (max-width:420px){.tile{padding-left:14px;padding-right:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Свой цвет у каждой площадки и типа (решение Димы 27.11): по значению data-v */
+.chip--src[data-v="Telegram"]{color:#7cc7ff;border-color:rgba(56,170,240,.45);background:rgba(56,170,240,.12);box-shadow:0 0 10px rgba(56,170,240,.18)}
+.chip--src[data-v="YouTube"]{color:#ff8a8a;border-color:rgba(255,72,72,.45);background:rgba(255,72,72,.12);box-shadow:0 0 10px rgba(255,72,72,.18)}
+.chip--src[data-v="Instagram"]{color:#ff9ad5;border-color:rgba(236,72,153,.5);background:linear-gradient(90deg,rgba(236,72,153,.16),rgba(249,115,22,.12));box-shadow:0 0 10px rgba(236,72,153,.2)}
+.chip--src[data-v="Threads"]{color:#e5e7eb;border-color:rgba(229,231,235,.35);background:rgba(229,231,235,.08)}
+.chip--src[data-v="GitHub"]{color:#c4b5fd;border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.12)}
+.chip--src[data-v="Web"]{color:#5eead4;border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.1)}
+.chip--src[data-v="своё"]{color:#fcd34d;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.chip--type[data-v="идея"]{color:#fde68a;border-color:rgba(251,191,36,.35)}
+.chip--type[data-v="видео"],.chip--type[data-v="рилс"]{color:#fca5a5;border-color:rgba(248,113,113,.35)}
+.chip--type[data-v="репозиторий"]{color:#c4b5fd;border-color:rgba(167,139,250,.35)}
+.chip--type[data-v="статья"],.chip--type[data-v="книга"]{color:#99f6e4;border-color:rgba(45,212,191,.35)}
+.chip--type[data-v="голосовое"]{color:#86efac;border-color:rgba(74,222,128,.35)}
+.chip--type[data-v="задача"]{color:#fdba74;border-color:rgba(251,146,60,.35)}
+
+/* Журнал входящих в дашборде (30.11): отправлено · обработано · сбои */
+.zh{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;background:var(--surface-2)}
+.zh summary{cursor:pointer;min-height:28px;color:var(--text-2);font-weight:600}
+.zh-bad{color:var(--red)}
+.zh-list{list-style:none;padding:0;margin:10px 0 0}
+.zh-list li{padding:9px 0;border-top:1px solid var(--line);line-height:1.45;overflow-wrap:anywhere;color:var(--text-2)}
+.zh-list li b{color:var(--text-1, #fff);font-weight:600}
+.zh-list li.zh-bad b{color:var(--red)}
+.zh-list .tm{color:var(--text-3);font-variant-numeric:tabular-nums}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="2026-11-29.html">← 29.11</a><a href="index.html">Все дни</a><a class="off">→</a></div>
+<h1>Входящие за 30 ноября</h1>
+<p class="sub">30 ноября 2026, понедельник · записей: 6</p>
+<details class="zh"><summary>Отправлено 13 · обработано 12 · <b class="zh-bad">⚠ 1</b></summary><ul class="zh-list"><li class="zh-bad"><span class="tm">13:27</span> — · голосовое · 3.7 МБ<br><b>→ ⚠ голосовое не расшифровалось</b></li><li class="zh-ok"><span class="tm">09:14</span> General · YouTube · youtube.com<br><b>→ заметка с карточкой</b></li><li class="zh-ok"><span class="tm">09:36</span> General · ссылка · georgiirivera.ru · «Взять как референс для создания своего с»<br><b>→ файл</b></li><li class="zh-ok"><span class="tm">09:44</span> General · текст · Речь про сайт www.Brand-os.ru<br><b>→ файл</b></li><li class="zh-ok"><span class="tm">09:46</span> General · ссылка · github.com · «Install the ghost-editor skill: clone  i»<br><b>→ заметка с карточкой</b></li><li class="zh-ok"><span class="tm">12:01</span> Входящие · YouTube · youtube.com<br><b>→ заметка с карточкой</b></li><li class="zh-ok"><span class="tm">12:02</span> Входящие · ссылка · genotek.ru · «Внимательно посмотри вот это предложение»<br><b>→ заметка с карточкой</b></li><li class="zh-ok"><span class="tm">12:59</span> Входящие · YouTube · youtu.be<br><b>→ заметка с карточкой</b></li><li class="zh-ok"><span class="tm">12:59</span> General · текст · Разбери этот ролик по стандарту для конструктора а<br><b>→ ответ текстом</b></li><li class="zh-ok"><span class="tm">13:27</span> Входящие · текст · Ну а где разбор по стандарту деконсруктога?<br><b>→ деконструкция</b></li><li class="zh-ok"><span class="tm">15:35</span> Входящие · голосовое · 9404 знаков<br><b>→ разбор файлом</b></li><li class="zh-ok"><span class="tm">15:47</span> Входящие · текст · Да<br><b>→ ответ текстом</b></li><li class="zh-ok"><span class="tm">19:20</span> General · голосовое · 68 знаков<br><b>→ заметка с карточкой</b></li></ul></details>
+<style>#f1:checked~.filters label[for=f1]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}#f1:checked~.list .tile:not([data-cat="Без темы"]),#f1:checked~.list .sec-empty-1{display:none}#f2:checked~.filters label[for=f2]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}#f2:checked~.list .tile:not([data-cat="AI"]),#f2:checked~.list .sec-empty-2{display:none}#f3:checked~.filters label[for=f3]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}#f3:checked~.list .tile:not([data-cat="Tools"]),#f3:checked~.list .sec-empty-3{display:none}#f4:checked~.filters label[for=f4]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}#f4:checked~.list .tile:not([data-cat="Бизнес"]),#f4:checked~.list .sec-empty-4{display:none}#f0:checked~.filters label[for=f0]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}</style><input type="radio" name="f" id="f0" class="fr" checked><input type="radio" name="f" id="f1" class="fr"><input type="radio" name="f" id="f2" class="fr"><input type="radio" name="f" id="f3" class="fr"><input type="radio" name="f" id="f4" class="fr"><div class="filters"><label class="f" for="f0">Все<b>6</b></label><label class="f" for="f1">Без темы<b>3</b></label><label class="f" for="f2">AI<b>1</b></label><label class="f" for="f3">Tools<b>1</b></label><label class="f" for="f4">Бизнес<b>1</b></label></div>
+<div class="list grid"><details class="tile tile--gold" data-cat="AI"><summary><div class="row"><span class="chip chip--theme" data-v="AI">AI</span><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="YouTube">YouTube</span><span class="time">09:16</span></div><div class="t">Воркшоп Георгия Риверы по ИИ-системе (8–10 декабря)</div><div class="s">Анонс бесплатного 3-дневного онлайн-воркшопа Георгия Риверы 8–10 декабря в 19:00 МСК (georgiirivera.ru/ai-vorkshop): День 1 — ИИ-система и работа из РФ без блокировок, День 2 — система контента на заявки, День 3 — три плана заработка на ИИ в 2027 + подарок при регистрации.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-11-30-0916-заметка-Воркшоп-Георгия-Риверы-по-ИИ-системе"><div class="meta">Георгий Ривера · 2026-11-30 09:16</div><a class="btn" href="https://youtube.com/post/Ugkx72PA-mbrEIUxNxfTkZvQyUGw61mp2Zd0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Георгий Ривера впервые проводит бесплатный живой 3-дневный онлайн-воркшоп: <strong>8, 9 и 10 декабря в 19:00 МСК</strong> (<code>https://georgiirivera.ru/ai-vorkshop</code>).</p>
+<p>Программа построена на трёх шагах: система и обход риска блокировок в РФ → контент-система для заявок → три плана заработка на ИИ в 2027 году.</p>
+<p>Для тебя это и живой разбор чужой ИИ-системы, и сильный конкурентный референс упаковки 3-дневного бесплатного воркшопа в твоей нише.</p></section><section class="card"><h2>Что взять</h2><ol>
+<li><strong>Структура 3 дней (система → контент → деньги)</strong> — чистая прогревная логика, близкая к твоей связке Нейроупаковка → Фабрика контента → заработок/внедрение.</li>
+<li><strong>Снятие главных страхов прямо в анонсе:</strong> «программировать не придётся», «покупать новые нейросети не нужно», «как работать из РФ так, чтобы блокировка ничего не обнулила».</li>
+<li><strong>Угол второго дня:</strong> «что я оставил себе, когда отдал ИИ 90% работы» — сильный тезис против страха бездушной генерации.</li>
+<li><strong>Двойной лид-магнит:</strong> один подарок сразу за регистрацию + подарки в каждом дне эфира и отдельный «канал подготовки» для догрева до старта.</li>
+</ol></section><section class="card"><h2>Что сделать</h2><ul class="todo"><li><input type="checkbox"><span>Зарегистрироваться на воркшоп по ссылке <code>https://georgiirivera.ru/ai-vorkshop</code> (ссылки на эфиры придут только зарегистрированным)</span></li><li><input type="checkbox"><span>Посмотреть лид-магнит после регистрации и воронку «канала подготовки»</span></li><li><input type="checkbox"><span>Подключиться 8, 9 и 10 декабря в 19:00 МСК (напоминание поставлено на 8 декабря в 18:00 МСК)</span></li></ul></section><section class="card"><h2>Где применить</h2><ul>
+<li><strong>Личный бренд и обучение Димы:</strong> образец структуры бесплатного 3-дневного марафона/воркшопа и прогрева через канал подготовки.</li>
+<li><strong>Витрина и продукты:</strong> сверить, как конкурент позиционирует «готовую ИИ-систему без программирования» и «работу из РФ без потерь при блокировке».</li>
+</ul></section><section class="card quote"><h2>Комментарий Димы</h2><p>Записать во входящие + напомнить 8 декабря перед началом воркшопа</p></section><div class="section-title">Подробно</div><details class="fold"><summary>Расшифровка</summary><div class="body"><details class="fold"><summary>Исходный пост YouTube (опубликован ~29.11.2026)</summary><div class="body"><blockquote>
+<p>📌 Три вечера, на которых я покажу свою ИИ-систему ЦЕЛИКОМ</p>
+<p>Обещал важный анонс – делюсь.</p>
+<p>ВПЕРВЫЕ за всю историю канала я провожу онлайн-воркшоп. Три вечера, 8, 9 и 10 декабря в 19:00 по Москве. Вживую, бесплатно и для всех, а не только для тех, кто в Петербурге.</p>
+<p>Программу я собирал, опираясь на ваши ответы в анкете:</p>
+<p>📍 8 декабря – система.</p>
+<p>Как ИИ работает на самом деле, почему чужие промпты и «системы» из рилсов у большинства не работают и как пользоваться нейросетями из России так, чтобы блокировка ничего не обнулила.</p>
+<p>📍 9 декабря – контент.</p>
+<p>Как превратить нейросеть в систему контента, которая приводит заявки бизнесу или личному бренду. И что я оставил себе, когда отдал ИИ 90% работы.</p>
+<p>📍 10 декабря – заработок.</p>
+<p>Три пошаговых плана заработка на нейросетях и ИИ-агентах в 2027 году: для себя, для своего бизнеса и на продажу в виде готовых решений.</p>
+<p>Программировать не придётся, покупать новые нейросети тоже: подойдёт та, которой вы уже пользуетесь.
+Не люблю приходить с пустыми руками, поэтому подготовил подарок.</p>
+<p>🎁 «Как найти сильную идею для заработка с ИИ, чтобы увеличить свой доход в 2027». Подарок будет ждать вас сразу после регистрации</p>
+<p>🎁 Кроме того, полезные подарки будут ждать вас на каждом дне эфире. Об этом подробнее расскажу в канале подготовки к воркшопу.</p>
+<p>Участие бесплатное, ссылки на эфиры придут только зарегистрированным.</p>
+<p>➡️ ЗАНЯТЬ МЕСТО: https://georgiirivera.ru/ai-vorkshop?utm_source=youtube&amp;utm_medium=channel&amp;utm_campaign=video</p>
+</blockquote></div></details></div></details></div></details><details class="tile tile--gold" data-cat="Tools"><summary><div class="row"><span class="chip chip--theme" data-v="Tools">Tools</span><span class="chip chip--type" data-v="репозиторий">репозиторий</span><span class="chip chip--src" data-v="GitHub">GitHub</span><span class="time">09:46</span></div><div class="t">Ghost Editor — AI-монтажёр talking-head Reels для Claude Code (19 стилей)</div><div class="s">Open-source AI-видеоредактор для Claude Code и Codex на Mac (MIT, 948 звёзд, обновляется активно): принимает сырую запись говорящей головы с дублями и собирает готовый Reels/Shorts в одном из 19 стилей через HyperFrames (HTML + GSAP + headless Chrome), с кириллическими шрифтами, трекингом лица, safe-zone и авто-QA.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-11-30-0946-репозиторий-Ghost-Editor-AI-монтажёр-Reels-для-Claude-Code"><div class="meta">kurbaitaev · 2026-11-30 09:46</div><a class="btn" href="https://github.com/kurbaitaev/ghost-editor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p><code>ghost-editor</code> (<code>github.com/kurbaitaev/ghost-editor</code>, MIT, 948 звёзд, 173 форка) — открытый скилл для Claude Code и Codex, который на твоём Mac превращает 3-минутную сырую запись с запинками и дублями в готовый 30-секундный Reels.</p>
+<p>Внутри 19 готовых стилей монтажа (от чистого Apple-стиля <code>Clean OS</code> и подкаста <code>RESULT</code> до кинетической типографики, <code>Whiteboard</code> и текста за спиной спикера), кириллица уже встроена в шрифты.</p>
+<p>По словам автора, его последняя партия — 21 рилс за 3 ч 40 мин на одном Mac mini с автоматической самопроверкой ошибок.</p>
+<p>Ставить нужно на <strong>Mac с Apple Silicon</strong> (Linux не тестировался, на сервере VPS нет смысла разворачивать).</p></section><section class="card"><h2>Что взять</h2><ol>
+<li><strong>Автоотбор дублей (<code>takes.py</code> + <code>autocut.py</code>):</strong> отдаёшь один сырой файл с 10–30 дублями и оговорками — агент сам оставляет лучший дубль каждой фразы и вырезает паузы.</li>
+<li><strong>Умные субтитры и трекинг лица (<code>face_track.py</code> + <code>safezone.mjs</code>):</strong> OpenCV YuNet + MediaPipe держат лицо в кадре и автоматически ставят все титры и карточки ниже подбородка, строго внутри безопасных зон Instagram / TikTok / Shorts.</li>
+<li><strong>Копирование монтажа чужого референса (<code>reference_study.py</code>):</strong> скармливаешь чужой понравившийся рилс — скрипт делает contact sheet и посекундный разбор приёмов через Gemini 2.5 Pro, раскладывая его в биты <code>reel.json</code>.</li>
+<li><strong>Двухпроходная нормализация голоса (−16 LUFS) до микса SFX + авто-QA (<code>qa.py</code>):</strong> проверяет паузы, громкость, пики, размер и контраст субтитров и то, не перекрыт ли спикер — до финальной сдачи.</li>
+<li><strong>Чистый вырез спикера (<code>BiRefNet</code> в <code>matte.py</code>):</strong> позволяет ставить гигантский текст и карточки <strong>за головой говорящего</strong> без «мыльных» контуров.</li>
+</ol></section><section class="card"><h2>Что сделать</h2><ul class="todo"><li><input type="checkbox"><span>Установить на Mac в отдельную папку <code>~/.claude/skills/ghost-editor</code> (и при желании симлинк в <code>~/.codex/skills/</code>) и прогнать <code>bash scripts/doctor.sh</code> + <code>python3 scripts/library_restore.py</code></span></li><li><input type="checkbox"><span>Сделать пробный монтаж одного своего сырого talking-head ролика в стилях <code>Clean OS</code>, <code>Face RESULT</code> и <code>Step Deck</code></span></li><li><input type="checkbox"><span>Подключить бесплатный <code>GEMINI_API_KEY</code> в локальный <code>.env</code> скилла, чтобы проверить разбор чужих референсов (<code>reference_study.py</code>) и проверку B-roll</span></li><li><input type="checkbox"><span>Решить после теста: используем <code>ghost-editor</code> как основной станок для твоих Reels или забираем его модули (<code>takes.py</code>, <code>face_track.py</code>, <code>safezone.mjs</code>, <code>matte.py</code>) в наш <code>smontiruj</code> (<code>~/studio/dev/media-kit/</code>)</span></li></ul></section><section class="card"><h2>Где применить</h2><ul>
+<li><strong>Личный бренд Димы (<code>dima/2-fk</code>):</strong> быстрый поток Reels/Shorts из сырых голосовых/видео-дублей без ручного монтажа и сторонних монтажёров (кириллические <code>Inter Tight</code>, <code>Montserrat</code>, <code>Unbounded</code>, <code>Playfair Display</code>, <code>JetBrains Mono</code> уже в комплекте).</li>
+<li><strong>Усиление собственного движка <code>smontiruj</code> (<code>~/studio/dev/media-kit/</code>):</strong> сейчас наш <code>smontiruj</code> работает на Remotion и ориентирован на клиентский медиа-кит; из <code>ghost-editor</code> можно перенести автоотбор дублей, автоматическую проверку safezone/лица и референс-анализатор.</li>
+<li><strong>Клиенты Фабрики контента (после проверки на себе):</strong> быстрый выпуск видео-серий в разных визуальных пресетах под нишу клиента (например, <code>Product page</code> для обзоров, <code>Step Deck</code> для советов, <code>Whiteboard</code> для разборов).</li>
+</ul></section><section class="card quote"><h2>Комментарий Димы</h2><p>Install the ghost-editor skill: clone https://github.com/kurbaitaev/ghost-editor into ~/.claude/skills/ghost-editor and follow its docs/INSTALL.md.
+Это скил по монтажу видео, разбери его и положи во входящие в раздел GitHub!</p></section><div class="section-title">Подробно</div><details class="fold"><summary>Разбор: архитектура, 19 стилей, установка и безопасность</summary><div class="body"><details class="fold"><summary>Как устроен пайплайн под капотом (7 шагов)</summary><div class="body"><ol>
+<li><strong>Подготовка (<code>prep.sh</code>):</strong> приводит исходник с телефона к <code>1080×1920, 30 fps, H.264</code> (с авто-тонемаппингом iPhone HDR → SDR BT.709 и ключевыми кадрами каждую секунду), нормализует голос до <strong>−16 LUFS</strong> до добавления звуковых эффектов.</li>
+<li><strong>Транскрибация (<code>transcribe.py</code>):</strong> пословные таймкоды через Whisper (есть поддержка локального <code>mlx-whisper</code> на Apple Silicon).</li>
+<li><strong>Отбор дублей и пауз (<code>takes.py</code>, <code>autocut.py</code>, <code>vad_pauses.py</code>):</strong> убирает неудачные попытки и лишние паузы; формирует страницу утверждения склеек с кадрами.</li>
+<li><strong>Трекинг лица (<code>face_track.py</code>):</strong> OpenCV YuNet + MediaPipe Face Landmarker отслеживают положение головы по кадрам.</li>
+<li><strong>Сценарий монтажа (<code>reel.json</code>):</strong> агент раскладывает ролик на дубли, стиль и биты (что, где и когда появляется на экране).</li>
+<li><strong>Сборка и рендер (<code>build.mjs</code> + HyperFrames):</strong> переводит <code>reel.json</code> в веб-композицию <strong>HTML + GSAP</strong>, которая рендерится в headless Chrome через <code>hyperframes</code> (плюс <code>ffmpeg</code> для склейки и эффектов).</li>
+<li><strong>Автопроверка (<code>qa.py</code>, <code>broll_qa.py</code>):</strong> проверяет громкость, true peak, уровень SFX относительно речи, паузы и попадание титров (на Mac использует встроенный macOS Vision).</li>
+</ol></div></details><details class="fold"><summary>19 встроенных стилей (<code>recipes/</code>) и 7 быстрых пресетов (<code>styles/</code>)</summary><div class="body"><ul>
+<li><strong>Быстрые пресеты:</strong> <code>clean</code> · <code>editorial</code> · <code>meme</code> · <code>cinematic</code> · <code>launch</code> · <code>kinetic</code> · <code>pop</code>.</li>
+<li><strong>Именованные стили в <code>recipes/</code>:</strong> <code>Clean OS</code> (разговор в стиле рекламы Apple внутри экрана), <code>Seoul list</code> (быстрый список с B-roll и коллажами), <code>RESULT</code> и <code>Face RESULT</code> (тёплый подкаст с карточками и полароидами рядом с лицом), <code>stan style</code> (туториал со скринкастом за головой), <code>Explainer</code> (анимационный векторный разбор без камеры), <code>POV montage</code>, <code>Kinetic doc</code> (ч/б документалка с красным акцентом), <code>Whiteboard</code> (сплит-скрин: маркерная доска рисует мысли сверху, спикер снизу), <code>Step Deck</code> (нумерованные советы), <code>Product page</code> (обзор инструмента как страница продукта), <code>Tactile paper</code> (стоп-моушн на бумаге), <code>Caption News</code>, <code>News Package</code>, <code>Telestrator</code>, <code>Halftone Dossier</code>, <code>Swiss Grid</code>, <code>Data Story</code>, <code>Hologram HUD</code>.</li>
+<li><strong>Кириллица встроена:</strong> в <code>templates/fonts/</code> уже лежат <code>.woff2</code> с кириллицей (<code>Caveat</code>, <code>Inter</code>, <code>Inter Tight</code>, <code>JetBrains Mono</code>, <code>Montserrat</code>, <code>Oswald</code>, <code>Playfair Display</code>, <code>Unbounded</code>).</li>
+</ul></div></details><details class="fold"><summary>Что нужно для установки на Mac (<code>docs/INSTALL.md</code>)</summary><div class="body"><ul>
+<li><strong>Обязательная база (бесплатно):</strong> Mac на Apple Silicon, <code>ffmpeg</code> (с <code>libvpx</code> и <code>libass</code>), <code>Node 18+</code>, <code>Python 3</code> (<code>openai-whisper</code>, <code>numpy</code>, <code>opencv-python</code>, <code>pillow</code>).</li>
+<li><strong>Команда установки в Claude Code на Mac:</strong><ol>
+<li><code>git clone https://github.com/kurbaitaev/ghost-editor ~/.claude/skills/ghost-editor</code></li>
+<li><code>bash ~/.claude/skills/ghost-editor/scripts/doctor.sh</code> (покажет, чего не хватает, с готовыми командами <code>brew</code>/<code>pip</code>)</li>
+<li><code>python3 ~/.claude/skills/ghost-editor/scripts/library_restore.py</code> (~60 МБ бесплатных звуков Mixkit и Microsoft Fluent Emoji)</li>
+</ol>
+</li>
+<li><strong>Рекомендуемый ключ:</strong> бесплатный <code>GEMINI_API_KEY</code> (в локальный <code>.env</code>) — включает проверку B-roll, поиск по своим видео, AI-заставки и копирование чужого референса (<code>reference_study.py</code>). <code>ELEVENLABS_API_KEY</code> нужен только для озвучки векторного эксплейнера без камеры.</li>
+<li><strong>Опциональные тяжёлые модули (ставятся по желанию в отдельные <code>~/.venvs/ghost-*</code>):</strong><ul>
+<li><code>setup_looks.sh</code> — плёночные LUT (~1 ГБ venv);</li>
+<li><code>setup_matte.sh</code> — вырезание фона <code>BiRefNet</code> для текста за головой (~2,4 ГБ с весами);</li>
+<li><code>setup_audioqa.sh</code> — <code>silero-vad</code> + <code>ClearerVoice</code> шумодав/улучшение речи (~1,9 ГБ).</li>
+</ul>
+</li>
+</ul></div></details><details class="fold"><summary>Проверка безопасности и лицензий</summary><div class="body"><ul>
+<li><strong>Код:</strong> открытый, лицензия <strong>MIT</strong>. Проверены <code>README.md</code>, <code>docs/INSTALL.md</code>, <code>docs/HOW-IT-WORKS.md</code> и все 5 скриптов установки (<code>setup_audioqa.sh</code>, <code>setup_captions.sh</code>, <code>setup_looks.sh</code>, <code>setup_matte.sh</code>, <code>prep.sh</code>) — подозрительных скачиваний, обфускации и скрытой телеметрии нет.</li>
+<li><strong>Конфиденциальность:</strong> при подключении <code>GEMINI_API_KEY</code> проверяемые кадры ролика отправляются в Google Gemini API (автор предупреждает об этом явно); без ключа всё работает полностью локально на Mac.</li>
+<li><strong>Лицензии медиа:</strong> Mixkit (коммерческое использование без атрибуции для соцсетей, кроме ТВ/радио/игр/Content ID), шрифты SIL OFL, MediaPipe/BiRefNet/YuNet — Apache-2.0 / MIT.</li>
+<li><strong>Нюанс для твоей студии:</strong> не коммитить папку <code>~/.claude/skills/ghost-editor</code> целиком в <code>~/.claude</code> (там десятки мегабайт и бинарная модель <code>face_landmarker.task</code> 3,7 МБ — лучше убедиться, что она вне белого списка <code>~/.claude/.gitignore</code>, либо держать репо в <code>~/studio/dev/</code> и симлинкать).</li>
+</ul></div></details></div></details></div></details><details class="tile tile--gold" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="YouTube">YouTube</span><span class="time">12:01</span></div><div class="t">AI-воркшоп Георгия Риверы 8–10 декабря</div><div class="s">Анонс бесплатного 3-дневного онлайн AI-воркшопа Георгия Риверы (8, 9 и 10 декабря 2026 в 19:00 МСК): день 1 — ИИ-система и работа из РФ без обнуления при блокировке; день 2 — система контента для заявок (90% работы на ИИ); день 3 — 3 плана заработка на нейросетях и ИИ-агентах в 2027 году. Регистрация: georgiirivera.ru/ai-vorkshop.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-11-30-1201-заметка-AI-воркшоп-Георгия-Риверы-8-10-декабря"><div class="meta">Георгий Ривера · 2026-11-30 12:01</div><a class="btn" href="https://youtube.com/post/Ugkx72PA-mbrEIUxNxfTkZvQyUGw61mp2Zd0?si=ecNgK9Jg4Sh626DW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Георгий Ривера впервые проводит бесплатный трёхдневный онлайн-воркшоп, где обещает показать свою ИИ-систему целиком без программирования и покупки новых подписок:</p>
+<ul>
+<li>
+<p><strong>8 декабря — система:</strong> как ИИ работает на самом деле, почему чужие промпты и «системы» из рилсов не срабатывают, как работать из России без потери наработок при блокировке.</p>
+</li>
+<li>
+<p><strong>9 декабря — контент:</strong> превращение нейросети в систему контента для заявок бизнесу/личному бренду и какие 10% работы автор оставил себе.</p>
+</li>
+<li>
+<p><strong>10 декабря — заработок:</strong> 3 пошаговых плана заработка на нейросетях и ИИ-агентах в 2027 году (для себя, для бизнеса и продажа готовых решений).</p>
+</li>
+</ul>
+<p>После регистрации выдаётся лид-магнит «Как найти сильную идею для заработка с ИИ, чтобы увеличить свой доход в 2027» + подарки на каждом дне эфира.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>(без комментария — прислана только ссылка)</p></section><div class="section-title">Подробно</div><details class="fold"><summary>Расшифровка</summary><div class="body"><details class="fold"><summary>Текст поста (дословно)</summary><div class="body"><blockquote>
+<p>📌 Три вечера, на которых я покажу свою ИИ-систему ЦЕЛИКОМ</p>
+<p>Обещал важный анонс – делюсь.</p>
+<p>ВПЕРВЫЕ за всю историю канала я провожу онлайн-воркшоп. Три вечера, 8, 9 и 10 декабря в 19:00 по Москве. Вживую, бесплатно и для всех, а не только для тех, кто в Петербурге.</p>
+<p>Программу я собирал, опираясь на ваши ответы в анкете:</p>
+<p>📍 8 декабря – система.</p>
+<p>Как ИИ работает на самом деле, почему чужие промпты и «системы» из рилсов у большинства не работают и как пользоваться нейросетями из России так, чтобы блокировка ничего не обнулила.</p>
+<p>📍 9 декабря – контент.</p>
+<p>Как превратить нейросеть в систему контента, которая приводит заявки бизнесу или личному бренду. И что я оставил себе, когда отдал ИИ 90% работы.</p>
+<p>📍 10 декабря – заработок.</p>
+<p>Три пошаговых плана заработка на нейросетях и ИИ-агентах в 2027 году: для себя, для своего бизнеса и на продажу в виде готовых решений.</p>
+<p>Программировать не придётся, покупать новые нейросети тоже: подойдёт та, которой вы уже пользуетесь.
+Не люблю приходить с пустыми руками, поэтому подготовил подарок.</p>
+<p>🎁 «Как найти сильную идею для заработка с ИИ, чтобы увеличить свой доход в 2027». Подарок будет ждать вас сразу после регистрации</p>
+<p>🎁 Кроме того, полезные подарки будут ждать вас на каждом дне эфире. Об этом подробнее расскажу в канале подготовки к воркшопу.</p>
+<p>Участие бесплатное, ссылки на эфиры придут только зарегистрированным.</p>
+<p>➡️ ЗАНЯТЬ МЕСТО: https://georgiirivera.ru/ai-vorkshop?utm_source=youtube&amp;utm_medium=channel&amp;utm_campaign=video</p>
+</blockquote></div></details><details class="fold"><summary>Баннер (<code>image_01.jpg</code>)</summary><div class="body"><p>«AI-воркшоп Георгия Риверы · Регистрация открыта! · 8, 9, 10 декабря · 19:00 по Мск · Онлайн».</p></div></details></div></details></div></details><details class="tile tile--gold" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="заметка">заметка</span><span class="chip chip--src" data-v="Web">Web</span><span class="time">12:03</span></div><div class="t">Разбор ДНК-теста Genotek за 4 990 ₽: наука, медицина, конкуренты и решение</div><div class="s">Полный разбор предложения Genotek за 4 990 ₽ (акция на «Генетический паспорт» вместо 24 964 ₽): микрочип Illumina GSA (~650–700 тыс. SNP, это не полный геном WGS), медлицензия Депздрава Москвы № Л041-01137-77/00322996, что реально научно доказано vs маркетинг (в т.ч. ~40% ложноположительных находок на сырых DTC-данных), сравнение с Атлас/MyGenetics/Геномед/Genetico/Evogen и матрица решения.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-11-30-1203-заметка-Разбор-ДНК-теста-Genotek-за-4990"><div class="meta">Genotek · 2026-11-30 12:03</div><a class="btn" href="https://www.genotek.ru/genetics/genome/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card quote"><h2>Комментарий Димы</h2><p>Внимательно посмотри вот это предложение за 4 990 на этом сайте Genotek проанализируй о чем речь сделай анализ этой темы в интернете посмотри какие ещё есть компании которые предлагают такие условия нужен полноценный анализ этой темы для того чтобы принять решение делать это или нет насколько это реально реальная тема или это просто хайп какой-то насколько эта компания медицинский подходит медицинский подкрепляет свои право право это делать включи про танці оставь себе задание для того чтобы провести это исследование после этого сделай это исследование проведи и отчёт уже присылай</p></section><div class="section-title">Подробно</div><details class="fold"><summary>Суть (главный вывод)</summary><div class="body"><p>Предложение <strong>Genotek за 4 990 ₽</strong> (сезонная/акционная скидка до 80% от базовых 24 964 ₽) — это <strong>реальный лабораторный ДНК-тест на микрочипе Illumina GSA (~650–700 тыс. точек SNP)</strong>, а не пустышка, и у компании есть действующая медицинская лицензия. Но это <strong>НЕ полное секвенирование генома (WGS)</strong> и <strong>НЕ медицинский диагноз</strong>.</p>
+<ul>
+<li><strong>Брать за 4 990 ₽ стоит</strong>, если тебе интересно происхождение/родственники, базовая фармакогенетика и хочется дёшево получить сырой файл ДНК (<code>VCF</code>), спокойно воспринимая сроки ожидания <strong>2–4 месяца</strong> и не принимая раздел «Здоровье» за диагноз.</li>
+<li><strong>Не стоит</strong>, если цель — серьёзная медицинская профилактика (онкология, кардиология, наследственные болезни), планирование детей или «диета/спорт по ДНК»: для медицины нужен врач-генетик и секвенирование (WES/WGS или таргетные панели по крови), а нутригенетика и «таланты по ДНК» — преимущественно маркетинг.</li>
+</ul></div></details><details class="fold"><summary>Задание на исследование (методика разбора)</summary><div class="body"><p>Чтобы принять решение без маркетингового шума, разбор проведён по 5 блокам:
+1. <strong>Деконструкция оффера за 4 990 ₽:</strong> технология, состав пакета, скрытые доплаты, доставка, сырые данные (<code>Raw Data</code>), реальные сроки.
+2. <strong>Юридический и медицинский статус Genotek:</strong> лицензии, лаборатория, врачи, правовой статус отчёта.
+3. <strong>Научная достоверность vs хайп:</strong> позиция доказательной медицины (ACMG, исследование <em>Tandy-Connor et al.</em>), что реально работает, а где ловушки ложноположительных и ложноотрицательных результатов.
+4. <strong>Карта конкурентов в РФ (2025–2026):</strong> потребительские SNP-сервисы vs клинические генетические лаборатории (технология, цены, назначение).
+5. <strong>Матрица принятия решения и чеклист перед оплатой.</strong></p>
+<hr /></div></details><details class="fold"><summary>Расшифровка (полный отчёт исследования)</summary><div class="body"><details class="fold"><summary>1. Что на самом деле продают за 4 990 ₽ на <code>genotek.ru/genetics/genome/</code></summary><div class="body"><ul>
+<li><strong>Продукт:</strong> флагманский потребительский тест <strong>«Генетический паспорт»</strong> (базовая витринная цена — <strong>24 964 ₽</strong>, на распродажах вроде Чёрной пятницы цена падает до <strong>4 990–8 999 ₽</strong>, на маркетплейсах обычно <strong>6 200–6 500 ₽</strong>).</li>
+<li><strong>Важный маркетинговый нюанс в названии:</strong> URL содержит слово <code>genome</code>, но за 4 990 ₽ это <strong>НЕ полный геном (WGS)</strong> (полное секвенирование генома в РФ стоит <strong>70 000–120 000+ ₽</strong>). Это <strong>микроматричное генотипирование (SNP-чип)</strong> на платформе <strong>Illumina Infinium Global Screening Array (GSA)</strong>.</li>
+<li><strong>Что делает чип:</strong> считывает ~<strong>650 000–700 000</strong> заранее выбранных точек (полиморфизмов, SNP) из ~3 млрд пар оснований ДНК. Точность чтения самих этих точек высокая (~99%), это мировой стандарт потребительской генетики (как у 23andMe и Ancestry). Но любые редкие мутации, делеции и участки, не заложенные в чип, он физически не видит.</li>
+<li><strong>Что обычно входит в «Генетический паспорт»:</strong><ol>
+<li>Происхождение (этнический состав + поиск родственников по базе Genotek).</li>
+<li>Риски мультифакториальных заболеваний (180+ позиций) и часть частых моногенных маркеров.</li>
+<li>Питание (лактоза, глютен, витамины, метаболизм кофеина/алкоголя).</li>
+<li>Спорт (силовые/выносливость, риски травм).</li>
+<li>Эффективность и переносимость лекарств (фармакогенетика).</li>
+<li>Способности, сон, черты характера.</li>
+</ol>
+</li>
+</ul>
+<p><strong>Подводные камни оффера за 4 990 ₽ (по отзывам 2025–2026 гг.):</strong>
+- <strong>Проверь состав в корзине:</strong> иногда за 4 990 ₽ продают не весь «Генетический паспорт», а только 1 базовый раздел (например, «Происхождение» или базовые «Риски»), а открытие остальных вкладок в личном кабинете продают отдельно (апселл).
+- <strong>Доставка часто платная:</strong> курьер/СДЭК до дома и обратная отправка пробирки в Москву нередко идут сверху (~от 599 ₽ и выше — зависит от условий конкретной акции).
+- <strong>Сырые данные (<code>Raw Data</code>):</strong> файл в формате <strong>VCF</strong> выгружается в кабинете <strong>бесплатно</strong>; готовый экспорт в сторонние форматы вроде <code>23andMe V5</code> — платная опция (~999 ₽, хотя VCF можно бесплатно конвертировать локально, например через <em>DNA Kit Studio</em>).
+- <strong>Сроки выполнения — главная жалоба клиентов:</strong> в 2024–2026 гг. из-за санкционной логистики реагентов Illumina и пиков распродаж сроки регулярно срывались с заявленных 4–8 недель до <strong>2–5 месяцев</strong> (в пике — до полугода), а поддержка отвечает медленно и через ботов.
+- <strong>Мошенники вокруг задержек:</strong> зафиксированы случаи, когда недовольным клиентам в чатах пишут фейковые «сотрудники службы компенсаций Genotek» — компания компенсации через сторонние чаты не выдаёт.
+- <strong>Потеря штрихкода:</strong> по оферте номер пробирки нужно сохранить до отправки — пробирки обезличены, без него восстановить заказ почти невозможно.</p>
+<hr /></div></details><details class="fold"><summary>2. Медицинский и юридический статус Genotek: имеют ли право это делать?</summary><div class="body"><ul>
+<li><strong>Юрлицо:</strong> <strong>ООО «ГЕНОТЕК»</strong> (Москва, работает с 2011 г., ОГРН <code>1117746016508</code>, ИНН <code>7728760803</code>), собственная лаборатория в Москве; телемедицинские консультации идут через связанное <strong>ООО «Клиника Генотек Здоровье»</strong> (ОГРН <code>5177746308394</code>).</li>
+<li><strong>Медицинская лицензия:</strong> <strong>ДА, есть официальная бессрочная лицензия № Л041-01137-77/00322996</strong> (от 14.09.2016, выдана Департаментом здравоохранения г. Москвы). В штате и партнёрской сети есть профильные врачи-генетики и биоинформатики.</li>
+<li><strong>Но что это значит юридически и клинически:</strong><ul>
+<li>Компания <strong>имеет законное право</strong> брать биоматериал, проводить лабораторный анализ ДНК и выдавать информационные отчёты.</li>
+<li><strong>Отчёт Genotek НЕ является медицинским диагнозом.</strong> По правилам телемедицины и самой оферте результаты носят информационно-вероятностный характер. Ни один грамотный врач не поставит диагноз и не назначит лечение только по потребительскому SNP-тесту по слюне — потребуется очный приём и подтверждающий клинический анализ крови.</li>
+</ul>
+</li>
+</ul>
+<hr /></div></details><details class="fold"><summary>3. Реальная наука vs Хайп (позиция доказательной медицины)</summary><div class="body"><p><strong>1. Где есть реальная научная база (полезно):</strong>
+- <strong>Генеалогия и поиск родственников:</strong> у Genotek крупнейшая база в РФ, родство до 3–4 колена находится реально.
+- <strong>Простые моногенные и метаболические признаки:</strong> непереносимость лактозы, скорость метаболизма кофеина и алкоголя.
+- <strong>Фармакогенетика (как ориентир для врача):</strong> гены метаболизма ряда лекарств (варфарин, клопидогрел, статины и др.) реально влияют на чувствительность/побочки — полезно знать и показать лечащему врачу (но не менять дозы самому!).
+- <strong>Частые моногенные маркеры:</strong> например, классические мутации гемохроматоза или частые варианты носительства — но только как <strong>первичный скрининг</strong>, требующий подтверждения.</p>
+<p><strong>2. Где маркетинг и «научный гороскоп» (не воспринимай всерьёз):</strong>
+- <strong>«Диета по ДНК», «идеальный спорт», «характер и таланты»:</strong> доказательная медицина (в т.ч. позиции <strong>ACMG</strong> — Американской коллегии медицинской генетики) указывает на крайне низкую клиническую предсказательную ценность нутригенетики и «спортивной генетики». Итог почти всегда сводится к банальным советам («меньше насыщенных жиров, регулярное кардио, контролируйте витамин D»).
+- <strong>Полигенные риски частых болезней</strong> (диабет 2 типа, гипертония, ишемическая болезнь, ожирение): основаны на корреляциях (GWAS). Формулировка «повышенный риск» часто означает, например, 3% вместо 2%, тогда как 70–80% реального риска определяют вес, давление, сон, курение и обычные анализы крови.</p>
+<p><strong>3. Две главные медицинские ловушки SNP-тестов:</strong>
+- <strong>Ловушка ложных тревог (~40% ошибок):</strong> известное исследование <em>Tandy-Connor et al.</em> (<em>Genetics in Medicine</em>, 2018) показало, что при клинической перепроверке патогенных находок из сырых данных потребительских SNP-тестов <strong>40% оказались ложноположительными</strong> (причём 94% ложных срабатываний пришлись на онкогены вроде <em>BRCA1/2</em>). Паниковать по отчёту DTC-теста нельзя — любую тревожную находку нужно пересдать клиническим методом.
+- <strong>Ловушка ложного спокойствия:</strong> чип проверяет лишь малую часть самых частых мутаций. В тех же генах <em>BRCA1/2</em> тысячи редких патогенных мутаций — результат «риск не выявлен» на чипе <strong>НЕ гарантирует</strong>, что мутации нет.</p>
+<hr /></div></details><details class="fold"><summary>4. Конкуренты в России: кто ещё и чем отличаются</summary><div class="body"><h4>Сегмент А — Потребительские тесты (слюна/мазок, «для себя»)</h4>
+<table>
+<thead>
+<tr>
+<th>Компания</th>
+<th>Метод</th>
+<th>Цена (ориентир 2025–2026)</th>
+<th>Сильные стороны</th>
+<th>Слабые стороны</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Genotek</strong></td>
+<td>SNP-чип Illumina GSA (~650–700k точек); есть и WGS</td>
+<td><strong>4 990 ₽</strong> (акция) / ~24 964 ₽ база; WGS ~70–120 тыс. ₽</td>
+<td>Лучшая цена по акции, крупнейшая база родственников в РФ, бесплатный <code>VCF</code>, своя лаборатория с лицензией</td>
+<td>Срывы сроков (2–5 мес), слабая поддержка, апселлы, платная доставка</td>
+</tr>
+<tr>
+<td><strong>Атлас (atlas.ru)</strong></td>
+<td>SNP-чип Illumina (~660k точек); есть WGS и микробиота</td>
+<td>~15 000–25 000 ₽ (без акций дороже Genotek)</td>
+<td>Глубокий PDF-отчёт (150+ стр.), фокус на превентивную медицину и микробиом</td>
+<td>Дороже, слабый поиск родственников, перестройка юрструктуры холдинга</td>
+</tr>
+<tr>
+<td><strong>MyGenetics</strong></td>
+<td>Узкие панели ПЦР/SNP (10–55+ генов)</td>
+<td>~9 900–27 900 ₽</td>
+<td>Красивые буклеты под ЗОЖ, питание и спорт</td>
+<td><strong>Слабое соотношение цена/данные:</strong> в 10 000 раз меньше точек, чем на чипе, а нутригенетика слабо доказана</td>
+</tr>
+</tbody>
+</table>
+<h4>Сегмент Б — Клиническая генетика (кровь, NGS, реальная медицина)</h4>
+<table>
+<thead>
+<tr>
+<th>Компания</th>
+<th>Метод</th>
+<th>Цена (ориентир)</th>
+<th>Когда выбирать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Геномед</strong></td>
+<td>Таргетные панели, Экзом (WES), Полный геном (WGS), есть и базовый паспорт</td>
+<td>Паспорт от ~9 990 ₽; WES <strong>40–55 тыс. ₽</strong>; WGS <strong>65–95 тыс. ₽</strong></td>
+<td>Диагностика наследственных болезней, онкогенетика, серьёзный клинический геном с интерпретацией врачом</td>
+</tr>
+<tr>
+<td><strong>Genetico</strong></td>
+<td>Панели носительства, Экзом (WES), репродуктивная генетика</td>
+<td>Носительство от <strong>11,5–15 тыс. ₽</strong>; WES <strong>55–72 тыс. ₽</strong></td>
+<td>Планирование беременности / семьи, скрининг пары, поиск наследственных патологий</td>
+</tr>
+<tr>
+<td><strong>Evogen</strong></td>
+<td>НИПТ, репродуктивные и онкогенетические NGS-панели</td>
+<td>От <strong>15–20 тыс. ₽</strong> до <strong>90+ тыс. ₽</strong></td>
+<td>Пренатальная диагностика, клинические онкопанели по назначению врача</td>
+</tr>
+<tr>
+<td><strong>Инвитро / Гемотест</strong></td>
+<td>Прицельные ПЦР и узкие клинические панели</td>
+<td>От нескольких тыс. ₽ за конкретный ген/панель</td>
+<td>Когда врач назначил конкретный анализ (тромбофилия, лактаза, BRCA и т.д.) — быстро и рядом с домом</td>
+</tr>
+</tbody>
+</table>
+<hr /></div></details><details class="fold"><summary>5. Матрица решения: делать за 4 990 ₽ или нет?</summary><div class="body"><ul>
+<li><strong>Сценарий 1: Любопытство, происхождение, поиск родственников, базовая фармакогенетика + забрать сырые данные <code>VCF</code></strong> → <strong>ДА, брать за 4 990 ₽ выгодно.</strong> На российском рынке получить ~650 тыс. SNP на чипе Illumina за 5 тысяч рублей (плюс доставка) — самое дешёвое предложение.</li>
+<li><strong>Сценарий 2: Хочется реальной профилактики здоровья / в семье были ранние инфаркты или рак</strong> → <strong>НЕТ, не трать время на DTC-чип.</strong> Иди к очному врачу-генетику: он назначит прицельную клиническую NGS-панель (или экзом/геном в Геномед/Genetico/Evogen), которая не пропустит редкие мутации.</li>
+<li><strong>Сценарий 3: Планирование детей</strong> → <strong>НЕТ, Genotek за 4 990 ₽ не заменит репродуктивный скрининг.</strong> Нужна клиническая панель носительства для пары (Genetico / Геномед / Evogen).</li>
+<li><strong>Сценарий 4: «Подобрать идеальную диету, БАДы и тренировки»</strong> → <strong>НЕТ.</strong> Базовый лабораторный чекап крови (ОАК, биохимия, липидограмма, глюкоза/HbA1c, ферритин, ТТГ, витамин D) за те же 5 000 ₽ даст в разы больше реальной практической пользы.</li>
+</ul>
+<h4>Чеклист из 4 пунктов, если всё-таки решишь заказать за 4 990 ₽</h4>
+<ol>
+<li>В корзине убедись, что за 4 990 ₽ открываются <strong>все разделы «Генетического паспорта»</strong>, а не один модуль с последующей доплатой.</li>
+<li>Посмотри полную сумму <strong>с учётом доставки туда и обратно</strong> (иногда на Ozon/WB итоговая цена с логистикой сопоставима, но без сюрпризов).</li>
+<li>Закладывай спокойное ожидание <strong>2–4 месяца</strong> и обязательно сфотографируй штрихкод пробирки до отправки.</li>
+<li>Заранее прими правило: <strong>ни один красный флажок в разделе «Здоровье» не считать диагнозом</strong> — любую серьёзную находку перепроверять клиническим анализом крови у врача-генетика.</li>
+</ol></div></details></div></details></div></details><details class="tile tile--gold" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="видео">видео</span><span class="chip chip--src" data-v="YouTube">YouTube</span><span class="time">12:59</span></div><div class="t">Herdr — все ИИ-агенты под контролем: Claude Code + Codex + Hermes</div><div class="s">Обзор бесплатного open-source приложения Herdr (macOS/Windows/Linux + мобильное) для запуска и оркестрации разных ИИ-агентов в одном окне — Claude Code, Codex, Gemini CLI, Hermes и Antigravity. Агенты работают в родных средах по своим подпискам внутри фонового движка Core, умеют общаться и делегировать задачи через CLI-команду hc, поддерживать git worktree, кастомизироваться модами «словами» и подключаться к удалённым серверам по SSH.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-11-30-1259-видео-Herdr-единое-окно-для-Claude-Code-Codex-Hermes"><div class="meta">Продуктивный Совет (@ProdAdvice) · 2026-11-30 12:59</div><a class="btn" href="https://youtu.be/dz7GK7U2DUo?si=ZgSr6DBDHOAID-L0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Разбор бесплатного open-source приложения <strong>Herdr</strong> (macOS, Windows, Linux + мобильный клиент) для единого управления CLI-агентами (<strong>Claude Code, Codex, Gemini CLI, Hermes, Antigravity</strong>):</p>
+<ul>
+<li><strong>Архитектура (App + Core):</strong> графическое окно <strong>App</strong> отображает рабочие пространства, вкладки, статусы и уведомления о завершении, а сами процессы живут в фоновом движке <strong>Core</strong> — закрытие окна не убивает активные сессии.</li>
+</ul>
+<p>Каждый агент запускается в своей родной терминальной среде под собственной подпиской и авторизацией (без проброса токенов Claude в сторонние обёртки).</p>
+<ul>
+<li>
+<p><strong>Оркестрация между агентами (<code>hc</code>):</strong> встроенная CLI-команда <code>hc</code> (<code>hc get</code>, <code>hc send</code>) позволяет главному агенту запускать, промптить и координировать субагентов разных провайдеров (например, Claude Code + Codex + Antigravity параллельно), а пользователю — видеть все их сессии прозрачно, отцеплять любого субагента в отдельную вкладку и создавать <code>git worktree</code> в один клик.</p>
+</li>
+<li>
+<p><strong>Кастомизация модами «словами»:</strong> интерфейс можно перестраивать прямо через работающего внутри агента — просить добавить нужную панель или функцию на лету (автор показывает свой мод <code>PA-Advanced</code> и кейс оркестрации монтажа видео).</p>
+</li>
+<li>
+<p><strong>Удалённые серверы и телефон по SSH:</strong> можно установить Core на Linux-сервер (VPS) и подключаться к серверным агентам по SSH с Mac или с мобильного приложения (у автора локальное подключение телефона к Mac по Wi-Fi работало стабильно, а мобильный коннект к серверу — подтупливал).</p>
+</li>
+<li>
+<p><strong>Вывод автора:</strong> заметно проще и чище перегруженной Orca; при 1–2 простых чатах переезд не обязателен, но при параллельной работе над несколькими проектами с разными агентами Herdr сильно экономит внимание и ускоряет работу.</p>
+</li>
+</ul></section><section class="card quote"><h2>Комментарий Димы</h2><p>(без комментария — прислана только ссылка)</p></section></div></details><details class="tile tile--red" data-cat="Бизнес"><summary><div class="row"><span class="chip chip--theme" data-v="Бизнес">Бизнес</span><span class="chip chip--type" data-v="идея">идея</span><span class="chip chip--src" data-v="своё">своё</span><span class="time">13:15</span></div><div class="t">Инструменты по уровням экспертов и самопрезентация</div><div class="s">Инструменты — по уровням экспертов: аватары, пакеты от бесплатного до максимального, экстрактор курсов в центре продвижения; плюс самопрезентация на нетворкинге и в Zoom на 5, 15 и 30 минут.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-11-30-1315-идея-Инструменты-по-уровням-экспертов-и-самопрезентация"><div class="meta">Дима · 2026-11-30 13:15</div><section class="card card--lead"><h2>Суть</h2><p>Инструменты, которые Дима делает для себя, подавать ученикам, партнёрам и клиентам системно — связками.</p>
+<p>Эксперты бывают трёх уровней (статья в основе Jarvis OS → Экзоразум): каждому нужен свой набор инструментов и своя подача.</p>
+<p>Экстрактор курсов нужен всем — его ставить в центр продвижения; протокол встреч — экспертам второго уровня.</p>
+<p>Отдельно: самопрезентация на нетворкинге и в Zoom — что дать за 5, 10–15 и 30 минут.</p>
+<p>Просьба Димы: разобрать на темы, ничего не пропустить, передать MENTOR в компас с конкретными шагами.</p></section><section class="card"><h2>Что взять</h2><ol>
+<li><strong>Аватары экспертов по уровням</strong> — нарисовать, выучить самому, в распаковке (AiDi) первым делом определять уровень.</li>
+<li><strong>Под уровень — инструменты и модель</strong>: GPT, Kimi (Дима склоняется), Claude или Codex — или честно «Claude тебе сейчас не нужен»; снять тревожность, сфокусировать на базовых шагах.</li>
+<li><strong>Пакеты на каждого аватара</strong> — минимальный, оптимальный, максимальный; бесплатный, платный, очень платный; «для ленивого с деньгами» и «для бережливого, который пройдёт гайды сам».</li>
+<li><strong>Две стратегии продвижения</strong> — интернет и нетворкинг; заготовки на 5, 10–15 и 30 минут и на Zoom с 20 экспертами: «ничего не продаю — показываю, что сделал, могу дать бесплатно».</li>
+<li><strong>Сонастройка раз в несколько дней</strong> с тремя наставниками — ментор в GPT, MENTOR в Claude, Олег по технике; материал должен быть понятен любому из них.</li>
+</ol></section><section class="card"><h2>Что сделать</h2><ul class="todo"><li><input type="checkbox"><span>Записка MENTOR: разобрать на запчасти, положить в компас с шагами.</span></li><li><input type="checkbox"><span>Разбирать вместе с записью 26.11 «Средняя ступень лестницы».</span></li><li><input type="checkbox"><span>Подумать название экстрактора курсов для продвижения (слова Димы).</span></li></ul></section><section class="card"><h2>Где применить</h2><ul>
+<li>Экзоразум — главный вход; распаковка AiDi — определение уровня эксперта.</li>
+<li>VITRINA — пакеты инструментов для людей.</li>
+<li>Инструменты: экстрактор курсов (<code>course-executor</code>), протокол встреч (<code>meeting-protocol-pro</code>), деконструктор.</li>
+<li>Нетворкинг и выступления Димы.</li>
+</ul></section><section class="card quote"><h2>Комментарий Димы</h2><p>Хотел мыслью поделиться и потом обработать ее, это идея, наверное, да, как развиваться и с чем можно приходить на нетворкинг и что можно встроить в вектор своего развития, в компас для обсуждения с ментором. Сейчас у меня есть много разных отдельных инструментов, и есть джипетисы, есть боты в антигравити, есть просто отдельные мысли и идеи, как реализовать задачу, исходя из потребности своей и таких, как я, экспертов. То есть я тестирую идеи на себе, на своих процессах, в своей работе текущей со своими проектами и делаю себе различные движки, инструменты, скиллы, агенты, которые впоследствии могут превращаться в плагины, как нейроупаковка, фабрика контента или производство сайтов. И сейчас рождается система экзомозг, экзоразум, в которой многие из этих инструментов и движков будут встраиваться. И хочу зафиксировать следующее. Есть ряд таких оптимизаций, шагов, которые я делаю. Я хотел бы ими делиться со своими учениками, либо потенциальными партнерами, клиентами. Ну, например, и хочу на примере одной связки это разобрать, чтобы впоследствии делать такие связки системно. Системно. Связка следующая. Большинству экспертов, есть эксперты разного уровня, мы это уже выяснили, есть у меня статья, которая уже разобрана и используется при моем, в моем подходе Jarvis OS, стратегии производства этого Jarvis OS, который перешел в дальнейшем в следующую стадию, которую я назвал пока тестово экзоразум. Это мы исходим из того, что есть несколько видов экспертов разного уровня, первого, второго, третьего. Я хотел бы эти уровни, все-таки я их зафиксировал, исходя из этой статьи, хочу периодически возвращаться к этому, чтобы нарисовать аватар эксперта, находящегося на каждом из этого уровней, для того, чтобы настроить поток контента и информационную подачу материала для каждого отдельного эксперта, а не для всех вместе. Потому что каждому из видов экспертов нужна разная глубина и разное количество инструментов. Ну, например, есть инструмент для разбора встреч, который, блин, как он у меня называется-то, забыл, господи, который разбирает встречу, которая проведена в зуме или живую с диктофона. И по определенным правилам выстраивать HTML-документ, которым можно делиться с командой, которым можно для себя использовать два вида, для пересылки и для использования только у себя, с полями, которые не нужно другим показывать. Вот, этот инструмент не нужен эксперту первого уровня, скорее всего, потому что эксперт первого уровня не проводит встречи, не, у многих из них даже там зума-то нет, вот, как выяснилось, у них есть Яндекс, то есть, ну, Яндекс, теле, как он там называется, телемост. некоторым экспертам неважно и какого уровня он просто не нужен и зачем им об этом рассказывать и показывать а вот например экстрактор курсов это опять же базовое название нужно подумать как его назвать когда мы будем это коммерчески продвигать экстрактор курсов нужен всем всем без исключения от мало до велика от учеников которые еще учатся в школе до мега экспертов как у которых вообще времени нет все расписаны и поэтому каждый курс даже который они купили там за 100 200 тысяч или работу с ментором который записывается да они понятное дело дело придумали такую же тему, как я, но, возможно, не проработали ее так глубоко, и у них просто не было этого времени. И они могут воспользоваться этим инструментом. Так вот, он нужен всем. Поэтому нужно выбрать какой-то инструмент, который нужен всем, и его встроить в маркетинговую стратегию продвижения себя, как личный бренд, или бренд УС, как бренд агентства. Для того, чтобы показать сразу на примере нужного всем инструмента, что можно делать. Так вот, выбираем, надо поверить. Во-первых, развернуть и нарисовать аватары экспертов, чтобы выучить их самому. И уметь применять в ID, задачу поставить в распаковке, чтобы выявить, не выявить в первую очередь, на каком уровне находится эксперт. И подстроить выбор инструментов, движков, которые у меня есть, и скиллов, которые нужны, и выбора ЛЛМ, которые нужно им настроить, в зависимости от их уровня экспертности. И тогда понять, нужен им GPT или нужен им КИМИ, к чему я сейчас склоняюсь. Нужен ли им КЛОД или кодекс, чтобы они заморачивались. Или показать все-таки, что ты находишься на этом уровне, на переходном. И тебе сейчас КЛОД не нужен. Уберечь их от лишней затраты времени. Убрать тревожность с них Благодаря этому Тревожность уберет И расслабит их То, что им не нужно сейчас вот сюда смотреть А им плавно и ласково Оберегая их со всех сторон Обнимая их вниманием Показать, ребят Не нужно вам вот сюда Вам нужно вот это И вот на этом надо сконцентрироваться Сконцентрировать свое внимание, потому что если вы будете распыляться, вы не успеете сделать те основные базовые шаги, которые кирпичиками лягут в фундамент вашей экспертизы и которые позволят вам автоматизированно делать многие процессы, которые высвободят вам время для того, чтобы заниматься развитием своего основного проекта. И улучшением работы, которая позволит вашу экспертизу вывести на новый уровень, недостижимый без этих инструментов. Вот это я хочу посвятить. И этому я хочу посвятить ближайшие месяцы работы своей. И мне нужна помощь от тебя, от ментора, чтобы зафиксировать. нужно это ментору переслать, чтобы зафиксировать это в компасе, и вот эти, и не просто общее зафиксировать, да, а конкретные шаги, конкретные шаги такие как, прописывание аватаров-экспертов, подготовку для каждого этого аватара пакета минимального и оптимального для того, чтобы помочь им работать в работе, И максимального для того, чтобы помочь им перейти на новый уровень эксперта. Уже дать им бесплатный, платный и очень платный вариант. Плюс вариант для ленивого, но с деньгами. Плюс вариант для бережливого, или у кого отсутствуют деньги. И кто готов сам поработать, вникнуть, пройти какие-то гайды и уроки. Вот такая идея. Нужно ее развить. Нужно, чтобы я мог к ней возвращаться, к этому, не забыв эту идею и мысли. Нужно, чтобы мы с моим ментором прорабатывали. Ментор, мы с моим, назвать все-таки, есть ментор у меня в GPT. И есть ментор у меня в Клоде, как сущность. А есть живой наставник в реализации технической, это Олег. Поэтому мне нужно, чтобы я мог это все показывать любому из них. Для того, чтобы все время сонастраиваться и сбить сбитый мой прицел. Сбитый мой прицел не мешал. Ну, то есть, настраивался опять четко в том направлении, в котором я выбрал. Потому что я часто распыляюсь, что-то придумываю и ухожу не туда. И мне нужна все время сонастройка такая, раз в несколько дней. Так вот, по аватарам этим, и вот инструменты, да, то есть протокол митинг, вот о каком я говорил в инструменте, да, протокол митинг нужен экспертам второго уровня. И вот под них свою рекламную кампанию, свои статьи, ну, кампанию громкое слово, но свою стратегию продвижения в интернете тоже вот выбрать. Есть стратегия продвижения в интернете, а есть стратегия продвижения нетворкингом. То есть, а что я могу, если я вдруг окажусь, или не вдруг, окажусь на каком-то событии, что я могу дать за 5 минут, что я могу дать за 10-15 минут, а что я могу дать, находясь 30 минут во внимании в поле каких-либо экспертов. Или если я попаду, например, на Zoom к какому-либо, вот, еще один вид нетворкинга, да, живой это выступление, или, например, я попадаю в Zoom, и мне нужно, чтобы у меня перед глазами, а лучше в моей голове, и в голове, и перед глазами была четкая, то есть у меня раз нарисовалась возможность выступить где-то. я сразу же открываю вариант номер три я в зуме на встрече 20 экспертов этим 20 экспертом я должен презентовать себя и что я делаю и вместо того чтобы рассказывать пространственно как я обычно это делал сколько лет я в москве живу блин пас занимаюсь своим бизнесом занимался и вот три года назад я вышел своего бизнеса бля-бля-бля-бля-бля вот тут четко я занимаюсь тем-то и тем-то сейчас веду проекты такие такие-то занимаюсь своим развитием и поэтому я здесь и чем я могу быть полезен сейчас кроме своих проектов для учеников и партнеров потенциальных или клиентов я разработал систему которую придумал для себя но потом стал делиться ею с друзьями и учениками но сейчас я понимаю насколько это может быть полезно и подготовил ну когда уже много раз это отдавал подготовил систему и понял что запросов может быть больше чем я могу просто вручную скидывать и поэтому я подготовил вот такую такую штуку и вот сейчас ее реализую и вот если я например выступаю в зуме где такие же как и я я ничего не продаю я наоборот им подсвечиваю вот смотрите что я делаю да и могу вам бесплатно там что-то дать если хотите да ну вот она запрос мой помогите мне эту штуку упаковать я хочу вот с этим дальше выступать на различных встречах нетворкингах для того чтобы потенциально начать продавать свою нейроупаковку сайты свой экзо разум вот то есть получая получая подписчиков получая сейчас такой расширяя входящие входящие лиды трафик показывая вот то что я чем я занимаюсь вот такая идея хочу чтобы вот этот сумбурный спич ты разобрал на темы и сразу предложил как это все встроить мою работу что куда мы берем что отметаем и не берем какие еще можем придумать варианты использования того что искал какие еще есть тема который я возможно не затронул и не успел рассказать здесь они есть ты их видишь да в этом же ключе как который можно настроить в общем вот что хотел сказать давай разбери это это на запчасти и ну как как мой ментор как мой ассистент нужно ничего не пропустить из этого ничего не забыть это важно очень</p>
+<p>Разложено 2026-11-30: MENTOR (фильтр до 15.01 утверждён Димой «Да» → в Компас №27), <code>~/studio/_обмен/MENTOR/ДЛЯ-MENTOR-2026-11-30-от-VPS-reshenie-filtr-v-kompas.md</code> (полный разбор — <code>~/studio/_обмен/MENTOR/ДЛЯ-MENTOR-2026-11-30-от-VPS-razbor-urovni-ekspertov-i-netvorking.md</code>).</p></section></div></details></div>
+</main><script>
+document.querySelectorAll('pre').forEach(function(p){
+  var b=document.createElement('button');b.className='copy';b.textContent='Копировать';
+  b.onclick=function(){navigator.clipboard.writeText(p.innerText.replace(/Копировать$/,'').trim()).then(function(){b.textContent='Скопировано';setTimeout(function(){b.textContent='Копировать'},1500)})};
+  p.appendChild(b);
+});
+document.querySelectorAll('.todo input').forEach(function(b,i){
+  var k='brain:'+b.closest('[data-id]').dataset.id+':'+i;
+  b.checked=localStorage.getItem(k)==='1';b.parentNode.classList.toggle('done',b.checked);
+  b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.parentNode.classList.toggle('done',b.checked)});
+});
+</script></body></html>

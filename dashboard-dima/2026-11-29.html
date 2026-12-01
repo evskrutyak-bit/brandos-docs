@@ -1,0 +1,229 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Входящие · 2026-11-29</title><style>/* Вариант B — «Аврора»: мягкое свечение и стекло без размытия. Полупрозрачные слои над цветным небом. */
+:root{
+--bg:#0a0b1a;--surface:rgba(255,255,255,.045);--surface-solid:#14162b;--surface-2:rgba(255,255,255,.07);
+--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.16);
+--head:#ffffff;--strong:#f3f4ff;--text:#d6d9ee;--text-2:#b3b8d6;--text-3:#9298bd;
+--blue:#9db8ff;--on-blue:#0b1030;--green:#6ee7b7;--gold:#fcd34d;--red:#fda4af;--violet:#c4b5fd;
+--k-type:#e0e4ff;--k-src:#f9a8d4;--k-time:#a5f3fc;
+--radius:20px;color-scheme:dark;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",ui-rounded,"Segoe UI",sans-serif;
+--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+html{background:var(--bg)}
+body{color:var(--text);font:16px/1.6 var(--font);-webkit-text-size-adjust:100%;min-height:100vh;
+background:
+radial-gradient(520px 340px at 0% 0%,rgba(139,92,246,.30),transparent 70%),
+radial-gradient(460px 300px at 100% 40px,rgba(56,189,248,.20),transparent 70%),
+radial-gradient(600px 400px at 50% 110%,rgba(236,72,153,.10),transparent 70%),
+var(--bg);background-repeat:no-repeat}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+
+/* ---------- заголовки ---------- */
+h1{color:var(--head);font:750 clamp(25px,6.4vw,34px)/1.15 var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.wrap>h1{background:linear-gradient(100deg,#ffffff 20%,#d9ccff 60%,#bfe6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--text-3);font-size:14px;margin:-2px 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:18px;font-size:14px}
+.top a{color:var(--text-2);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;min-height:40px;display:inline-flex;align-items:center;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.top a.off{visibility:hidden}
+
+/* ---------- фильтр ---------- */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 18px;margin:-8px -10px 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.f{flex:none;font:600 14px var(--font);padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.f[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.f b{font-weight:700;margin-left:6px;opacity:.7}
+.fr{position:absolute;opacity:0;pointer-events:none}
+#f0:checked~.filters label[for=f0],#f1:checked~.filters label[for=f1],#f2:checked~.filters label[for=f2],#f3:checked~.filters label[for=f3],#f4:checked~.filters label[for=f4],#f5:checked~.filters label[for=f5],#f6:checked~.filters label[for=f6],#f7:checked~.filters label[for=f7],#f8:checked~.filters label[for=f8],#f9:checked~.filters label[for=f9],#f10:checked~.filters label[for=f10],#f11:checked~.filters label[for=f11],#f12:checked~.filters label[for=f12]{box-shadow:0 6px 20px -6px rgba(157,184,255,.7)}
+
+/* ---------- плитки: стекло без blur ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.tile{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;position:relative;
+background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 55%);border:1px solid var(--line);border-radius:var(--radius);
+padding:16px 16px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -18px rgba(0,0,0,.8);overflow:hidden}
+/* мягкое пятно цвета темы в углу */
+.tile::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;
+background:radial-gradient(closest-side,var(--glow),transparent);opacity:.55;pointer-events:none}
+/* приоритет — светящаяся точка-маяк в левом верхнем углу + тонкий край */
+.tile--red{border-left:2px solid rgba(253,164,175,.7)}.tile--gold{border-left:2px solid rgba(252,211,77,.7)}
+.tile--green{border-left:2px solid rgba(110,231,183,.7)}.tile--violet{border-left:2px solid rgba(196,181,253,.7)}
+.tile>summary{list-style:none;cursor:pointer;position:relative;z-index:1}.tile>summary::-webkit-details-marker{display:none}
+.tile .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tile .t{color:var(--head);font:700 17.5px/1.3 var(--display);margin-bottom:6px;letter-spacing:-.01em}
+.tile .s{color:var(--text-2);font-size:14.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile .more{display:inline-block;margin-top:12px;font-size:13px;font-weight:650;color:var(--blue);padding:6px 12px;border-radius:999px;background:rgba(157,184,255,.10);border:1px solid rgba(157,184,255,.22)}
+.tile[open] .more{display:none}.tile[open] .s{-webkit-line-clamp:unset}
+.tile .open{margin-top:12px;border-top:1px solid var(--line);padding-top:4px;position:relative;z-index:1}
+.tile .open .card{margin-top:12px}
+
+/* ---------- метки ---------- */
+.chip{font-size:12.5px;line-height:1;padding:6px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line);white-space:nowrap}
+.chip--red{color:var(--red)}.chip--gold{color:var(--gold)}.chip--green{color:var(--green)}.chip--violet{color:var(--violet)}
+.tile{--c:#e2e8f0;--g1:#475569;--g2:#64748b;--glow:rgba(148,163,184,.25)}
+.tile[data-cat="AI"]{--c:#f5d0fe;--g1:#a855f7;--g2:#ec4899;--glow:rgba(168,85,247,.45)}
+.tile[data-cat="Контент и соцсети"]{--c:#ffe4e6;--g1:#f43f5e;--g2:#fb923c;--glow:rgba(244,63,94,.38)}
+.tile[data-cat="Tools"]{--c:#e0f2fe;--g1:#0ea5e9;--g2:#6366f1;--glow:rgba(14,165,233,.40)}
+.tile[data-cat="Железо"]{--c:#ffedd5;--g1:#f97316;--g2:#eab308;--glow:rgba(249,115,22,.40)}
+.tile[data-cat="Дизайн и сайты"]{--c:#ecfccb;--g1:#22c55e;--g2:#84cc16;--glow:rgba(132,204,22,.36)}
+.tile[data-cat="Бизнес"]{--c:#fef9c3;--g1:#ca8a04;--g2:#f59e0b;--glow:rgba(234,179,8,.36)}
+.tile[data-cat="Биохакинг"]{--c:#d1fae5;--g1:#10b981;--g2:#14b8a6;--glow:rgba(16,185,129,.38)}
+/* тема — градиентная пилюля */
+/* заливка притемнена слоем 50% чёрного, чтобы светлый текст держал контраст */
+.chip--theme{font-weight:700;color:var(--c);border:1px solid rgba(255,255,255,.18);
+background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),linear-gradient(120deg,var(--g1),var(--g2));
+text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 4px 14px -6px var(--g1)}
+/* тип — матовая пилюля, нижний регистр */
+.chip--type{color:var(--k-type);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+/* площадка — розовое свечение по контуру */
+.chip--src{color:var(--k-src);background:rgba(249,168,212,.08);border:1px solid rgba(249,168,212,.35);box-shadow:0 0 12px -5px #f472b6}
+/* время — моно, голубое */
+.tile .time{margin-left:auto;font:600 12.5px/1 var(--mono);color:var(--k-time);padding:6px 9px;border-radius:999px;background:rgba(165,243,252,.07)}
+
+/* ---------- неделя ---------- */
+.sec{color:var(--head);font:700 18px var(--display);letter-spacing:-.01em;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.sec b{font:700 13px var(--font);color:var(--on-blue);background:linear-gradient(120deg,#c4b5fd,#9db8ff);padding:4px 10px;border-radius:999px}
+.empty{color:var(--text-3);padding:30px 0;text-align:center}
+
+/* ---------- все дни ---------- */
+.day{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 60%);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 30px -18px rgba(0,0,0,.8)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;text-decoration:none;border-bottom:1px solid var(--line)}
+.dh .d{color:var(--head);font:700 17px var(--display)}
+.dh .cnt{flex:none;min-width:34px;height:34px;padding:0 9px;border-radius:999px;background:linear-gradient(120deg,#c4b5fd,#9db8ff);color:var(--on-blue);font-weight:750;font-size:15px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -6px rgba(157,184,255,.8)}
+.its{list-style:none}
+.it a{display:grid;grid-template-columns:50px 1fr;column-gap:10px;padding:12px 16px;text-decoration:none;border-top:1px solid var(--line);border-left:2px solid transparent}
+.it:first-child a{border-top:0}
+.it--red a{border-left-color:var(--red)}.it--gold a{border-left-color:var(--gold)}.it--green a{border-left-color:var(--green)}.it--violet a{border-left-color:var(--violet)}
+.it .tm{color:var(--k-time);font:600 13px var(--mono);padding-top:3px;grid-row:span 2}
+.it .tp{color:var(--k-src);font-size:12.5px;text-transform:lowercase}
+.it .nm{color:var(--strong);font-size:15.5px;line-height:1.4}
+
+/* ---------- карточка ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.meta{color:var(--text-3);font-size:14px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;
+background:linear-gradient(120deg,#c4b5fd,#9db8ff);color:var(--on-blue);font-weight:700;text-decoration:none;font-size:15px;box-shadow:0 8px 22px -8px rgba(157,184,255,.8)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 60%);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.card h2,.fold>summary{color:var(--head);font-weight:700}
+.card h2{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;color:#c9d6ff}
+.card--lead{background:linear-gradient(160deg,rgba(157,184,255,.16),rgba(196,181,253,.06) 60%);border-color:rgba(157,184,255,.3)}
+.card--lead p{color:var(--strong);font-size:17px}
+.card p+p{margin-top:10px}
+.card ul,.card ol,.fold ul,.fold ol{padding-left:22px}.card li,.fold li{margin:6px 0}.card li::marker,.fold li::marker{color:var(--violet)}
+.fold p+p,.fold p+ul,.fold ul+p{margin-top:8px}
+strong{color:var(--strong)}
+a{color:var(--blue);overflow-wrap:anywhere}
+code{font:13px var(--mono);background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere;color:#e9e6ff}
+pre{background:rgba(5,6,18,.65);border:1px solid var(--line);border-radius:14px;padding:42px 12px 12px;overflow-x:auto;margin:10px 0;position:relative}
+pre code{background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:6px;right:6px;font:600 12px var(--font);padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-solid);color:var(--text-2);cursor:pointer}
+blockquote{border-left:2px solid var(--violet);padding:4px 0 4px 14px;color:var(--text-2);font-style:italic;margin:8px 0}
+.quote{background:linear-gradient(160deg,rgba(196,181,253,.12),rgba(255,255,255,.02) 60%)}
+.quote p{color:var(--text-2);font-style:italic}
+.todo{list-style:none;padding:0!important}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+.todo input{width:20px;height:20px;margin-top:3px;accent-color:var(--green);flex:none}
+.todo li.done span{color:var(--text-3);text-decoration:line-through}
+.fold{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px}
+.fold>summary{list-style:none;cursor:pointer;padding:15px 44px 15px 18px;position:relative;min-height:48px;font-size:16px;font-weight:650}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--violet);
+border-bottom:2px solid var(--violet);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.fold[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.fold>.body{padding:0 18px 16px}
+.fold .fold{background:rgba(255,255,255,.04);margin-top:8px}
+.section-title{color:var(--text-3);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:26px 0 2px 4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.gallery img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.files li{font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line-2);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--head);background:rgba(255,255,255,.05)}
+.foot{color:var(--text-3);font-size:12.5px;margin-top:28px}
+/* ---------- правки после проверки на 375 ---------- */
+/* время — в правом верхнем углу плитки, не уходит на отдельную строку */
+.tile>summary{position:relative}
+.tile .time{position:absolute;top:0;right:0;margin:0}
+.tile .row{padding-right:76px}
+/* неделя: время с датой длиннее — плитки недели идут сразу после заголовка .sec */
+.sec+.grid .tile .row{padding-right:118px}
+/* раскрытая плитка: карточки без двойного отступа, колонка текста шире */
+.tile .open .card{padding:14px 12px}
+.tile .open .fold>summary{padding-left:12px}
+.tile .open .fold>.body{padding:0 12px 14px}
+.tile .open .card ul,.tile .open .card ol,.tile .open .fold ul,.tile .open .fold ol{padding-left:20px}
+.tile .open .card--lead p{font-size:16px}
+@media (max-width:420px){.tile{padding-left:14px;padding-right:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Свой цвет у каждой площадки и типа (решение Димы 27.11): по значению data-v */
+.chip--src[data-v="Telegram"]{color:#7cc7ff;border-color:rgba(56,170,240,.45);background:rgba(56,170,240,.12);box-shadow:0 0 10px rgba(56,170,240,.18)}
+.chip--src[data-v="YouTube"]{color:#ff8a8a;border-color:rgba(255,72,72,.45);background:rgba(255,72,72,.12);box-shadow:0 0 10px rgba(255,72,72,.18)}
+.chip--src[data-v="Instagram"]{color:#ff9ad5;border-color:rgba(236,72,153,.5);background:linear-gradient(90deg,rgba(236,72,153,.16),rgba(249,115,22,.12));box-shadow:0 0 10px rgba(236,72,153,.2)}
+.chip--src[data-v="Threads"]{color:#e5e7eb;border-color:rgba(229,231,235,.35);background:rgba(229,231,235,.08)}
+.chip--src[data-v="GitHub"]{color:#c4b5fd;border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.12)}
+.chip--src[data-v="Web"]{color:#5eead4;border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.1)}
+.chip--src[data-v="своё"]{color:#fcd34d;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.chip--type[data-v="идея"]{color:#fde68a;border-color:rgba(251,191,36,.35)}
+.chip--type[data-v="видео"],.chip--type[data-v="рилс"]{color:#fca5a5;border-color:rgba(248,113,113,.35)}
+.chip--type[data-v="репозиторий"]{color:#c4b5fd;border-color:rgba(167,139,250,.35)}
+.chip--type[data-v="статья"],.chip--type[data-v="книга"]{color:#99f6e4;border-color:rgba(45,212,191,.35)}
+.chip--type[data-v="голосовое"]{color:#86efac;border-color:rgba(74,222,128,.35)}
+.chip--type[data-v="задача"]{color:#fdba74;border-color:rgba(251,146,60,.35)}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a href="2026-11-27.html">← 27.11</a><a href="index.html">Все дни</a><a class="off">→</a></div>
+<h1>Входящие за 29 ноября</h1>
+<p class="sub">29 ноября 2026, воскресенье · записей: 1</p>
+<style>#f1:checked~.filters label[for=f1]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}#f1:checked~.list .tile:not([data-cat="Без темы"]),#f1:checked~.list .sec-empty-1{display:none}#f0:checked~.filters label[for=f0]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}</style><input type="radio" name="f" id="f0" class="fr" checked><input type="radio" name="f" id="f1" class="fr"><div class="filters"><label class="f" for="f0">Все<b>1</b></label><label class="f" for="f1">Без темы<b>1</b></label></div>
+<div class="list grid"><details class="tile tile--green" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="видео">видео</span><span class="chip chip--src" data-v="YouTube">YouTube</span><span class="time">18:44</span></div><div class="t">Google снова в игре: Gemini 4 Neon против Claude Opus</div><div class="s">Обзор линейки Gemini 4 (Argon, Hydrogen, Neon, Carbon) и практическое сравнение Gemini 4 Neon с Claude Opus в бизнес-задачах (3D-симуляторы, дизайн интерьеров, нарезка вебинаров, видеомонтаж, тарифы API). Главный вывод автора: Gemini закрывает видео, звук, картинки и монтаж в одном окне быстрее и минимум на 25% дешевле без риска банов, тогда как Claude остаётся сильнее в сложной редактуре текстов и узком кодинге.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-11-29-1844-видео-Gemini-4-Neon-против-Claude-Opus"><div class="meta">Алекс Кидель — ИИ Катализатор (@ai-katalizator) · 2026-11-29 18:44</div><a class="btn" href="https://youtu.be/oRMDmEN_5DY?si=TgQ3VX_sOfh8oEzm" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Практический разбор линейки моделей <strong>Gemini 4</strong> (в том числе работа в Google Antigravity) и сравнение <strong>Gemini 4 Neon</strong> с <strong>Claude Opus</strong> на реальных бизнес-задачах контент-завода:</p>
+<ul>
+<li>
+<p><strong>Демонстрации возможностей Gemini 4 Neon:</strong> 3D-город из 75 млн вокселей целиком кодом, браузерный лыжный 3D-симулятор с физикой на 10 000+ строк шейдеров без готовых ассетов, виртуальный кабинет Алана Тьюринга 1936 года по архивным фото, пересборка фотографии в Google Таблице на 100 000 ячеек с 500 000 формул и сменой освещения, игра с самостоятельно дописанным автопилотом.</p>
+</li>
+<li>
+<p><strong>Четыре бизнес-ниши, где мультимодальность даёт эффект сразу:</strong></p>
+</li>
+</ul>
+<ol>
+<li>
+<p>Ремонт и дизайн интерьеров (быстрая сборка 3D-планировок и интерактивных туров по чертежам).</p>
+</li>
+<li>
+<p>Онлайн-школы и эксперты (за один проход разобрать часовой вебинар/созвон на смыслы и сценарии коротких роликов — без внешней транскрибации).</p>
+</li>
+<li>
+<p>Недвижимость (автоматические персональные видеопрезентации объектов под запрос покупателя).</p>
+</li>
+<li>
+<p>B2B и локальный бизнес (быстрые визуальные разборы и интерактивные кейсы для сокращения цикла сделки).</p>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong>Сравнение на видеомонтаже (15 мин сырого видео):</strong> Claude сам по себе не видит видео напрямую, не транскрибирует аудио и не рисует картинки — требует связки сторонних нейросетей и уходит ~2,5 часа на монтаж; Gemini 4 Neon закрывает транскрибацию, картинки и монтаж в одном окне быстрее и проще, при сопоставимом качестве нарезки.</p>
+</li>
+<li>
+<p><strong>Линейка Gemini 4:</strong> <code>Argon</code> (базовая для простых задач), <code>Hydrogen</code> (лёгкая и сверхбыстрая для потоковых задач и Google Docs), <code>Neon</code> (баланс интеллекта, скорости и мультимодальности — видео/звук/код/3D), <code>Carbon</code> (тяжёлая модель для науки, сложной архитектуры и математики).</p>
+</li>
+<li>
+<p><strong>Экономика и вердикт:</strong> по API Gemini 4 Neon выходит примерно на 25%+ дешевле Claude Opus 5.5 (с учётом экономии на сторонних сервисах транскрибации/визуала — ещё выгоднее; разбор 15-минутного видео — от 17 центов).</p>
+</li>
+</ul>
+<p>Claude остаётся сильным в сложных художественных текстах, глубокой литературной редактуре и узком кодинге, но для видео, визуала, 3D, чертежей, таблиц и защиты от внезапных банов/верификаций автор рекомендует держать Gemini 4 Neon в основном арсенале.</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>(без комментария — прислана только ссылка)</p></section></div></details></div>
+</main><script>
+document.querySelectorAll('pre').forEach(function(p){
+  var b=document.createElement('button');b.className='copy';b.textContent='Копировать';
+  b.onclick=function(){navigator.clipboard.writeText(p.innerText.replace(/Копировать$/,'').trim()).then(function(){b.textContent='Скопировано';setTimeout(function(){b.textContent='Копировать'},1500)})};
+  p.appendChild(b);
+});
+document.querySelectorAll('.todo input').forEach(function(b,i){
+  var k='brain:'+b.closest('[data-id]').dataset.id+':'+i;
+  b.checked=localStorage.getItem(k)==='1';b.parentNode.classList.toggle('done',b.checked);
+  b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.parentNode.classList.toggle('done',b.checked)});
+});
+</script></body></html>

@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-key="7xTGNNLPyMI">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Dive into LLMs like ChatGPT — разбор</title>
+<style>/* deconstructor — страница разбора. Две темы: data-theme="dark" (по умолчанию) | "light".
+   Иерархия держится цветом: основной текст приглушён, заголовки белые, h3 голубые, жирное ярче.
+   Смысловые цвета едины по странице:
+   зелёный — мясо, «проверено», «смотреть», «Если применять»;
+   золотой — вода, оценка, «выборочно»;
+   красный — реклама, «расходится», «Если переборщить», «не тратить время»;
+   фиолетовый — развилки и модели; голубой — структура, таймкоды, h3; серый — «сказал спикер». */
+:root, [data-theme="dark"] {
+  --bg: #090d16;
+  --surface: #111726;
+  --surface-2: #172033;
+  --sunk: #070b13;
+  --line: #1e293b;
+  --line-soft: rgba(255,255,255,.06);
+  --head: #ffffff;
+  --strong: #f1f5f9;
+  --text: #cbd5e1;
+  --text-2: #a3b1c6;
+  --text-3: #8391a7;
+  --blue: #38bdf8;
+  --green: #34d399;
+  --gold: #fbbf24;
+  --red: #f87171;
+  --violet: #a78bfa;
+  --gray: #94a3b8;
+  --label: #8fa3bf;
+  --tint: 12%;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 14px;
+  --shadow: 0 4px 20px -2px rgba(0,0,0,.28);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f1f4f9;
+  --sunk: #f7f9fc;
+  --line: #e2e8f0;
+  --line-soft: rgba(15,23,42,.06);
+  --head: #0b1220;
+  --strong: #0f172a;
+  --text: #334155;
+  --text-2: #475569;
+  --text-3: #556275;
+  --blue: #0369a1;
+  --green: #047857;
+  --gold: #a16207;
+  --red: #b91c1c;
+  --violet: #6d28d9;
+  --gray: #556275;
+  --label: #4a5b72;
+  --tint: 9%;
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 24px rgba(15,23,42,.05);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 15.5px/1.65 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { font-weight: 650; color: var(--strong); }
+em { font-style: italic; }
+code { font: .88em/1.4 var(--font-mono); background: var(--surface-2); color: var(--strong); padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+/* Каркас: содержание слева на широком экране, лента сверху на узком */
+.page { max-width: 1200px; margin: 0 auto; padding: 0 20px 96px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 36px; }
+.toc { position: sticky; top: 24px; align-self: start; padding-top: 32px; font: 14px/1.4 var(--font-body); }
+.toc__title { color: var(--text-3); font: 600 12px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; padding-left: 10px; }
+.toc a { display: flex; gap: 10px; padding: 7px 10px; border-radius: 8px; color: var(--text-2); border-left: 2px solid transparent; transition: background .2s, color .2s; }
+.toc a:hover { background: var(--surface); color: var(--strong); text-decoration: none; }
+.toc a.is-active { background: color-mix(in srgb, var(--blue) var(--tint), transparent); color: var(--blue); border-left-color: var(--blue); }
+.toc a span { color: var(--text-3); font-family: var(--font-mono); font-size: 12px; min-width: 16px; padding-top: 1px; }
+.toc a.is-active span { color: var(--blue); }
+.toc__tools { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.main { min-width: 0; padding-top: 32px; }
+
+/* Шапка */
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 30px; box-shadow: var(--shadow); margin-bottom: 24px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font: 600 12px/1.5 var(--font-mono); color: var(--blue); background: color-mix(in srgb, var(--blue) var(--tint), transparent); border: 1px solid color-mix(in srgb, var(--blue) 26%, transparent); }
+.hero h1 { font: 700 30px/1.25 var(--font-head); letter-spacing: -.015em; color: var(--head); margin-bottom: 8px; }
+.hero__meta { font: 14px/1.5 var(--font-body); color: var(--text-3); display: flex; flex-wrap: wrap; gap: 4px 0; margin-bottom: 22px; }
+.hero__meta span + span::before { content: "·"; margin: 0 10px; color: var(--line); }
+[data-theme="dark"] .hero__meta span + span::before { color: #334155; }
+.hero__row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: stretch; }
+.score { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 6px 22px 6px 2px; border-right: 1px solid var(--line); font-family: var(--font-head); }
+.score__num { font-size: 64px; font-weight: 750; line-height: 1; letter-spacing: -.03em; color: var(--gold); font-variant-numeric: tabular-nums; }
+.score__max { color: var(--text-3); font: 600 13px/1.4 var(--font-mono); letter-spacing: .06em; margin-top: 6px; }
+.verdict-box { --vc: var(--gold); border-left: 4px solid var(--vc); background: color-mix(in srgb, var(--vc) 9%, transparent); padding: 14px 18px; border-radius: 0 10px 10px 0; }
+.verdict-box--go { --vc: var(--green); }
+.verdict-box--some { --vc: var(--gold); }
+.verdict-box--skip { --vc: var(--red); }
+.verdict-box__title { font: 700 13px/1.4 var(--font-body); text-transform: uppercase; letter-spacing: .07em; color: var(--vc); margin-bottom: 6px; }
+.verdict-box p { font-size: 15px; line-height: 1.6; color: var(--text); }
+.timeline { margin-top: 22px; }
+.timeline__bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--surface-2); }
+.timeline__bar a { display: block; min-width: 3px; transition: filter .2s; }
+.timeline__bar a:hover { filter: brightness(1.25); }
+.timeline__legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font: 13px/1.4 var(--font-body); color: var(--text-2); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; flex-shrink: 0; }
+.c-meat { background: var(--green); } .c-water { background: var(--gold); } .c-promo { background: var(--red); }
+[data-theme="dark"] .dot.c-meat { box-shadow: 0 0 8px var(--green); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--strong); font: 500 14px/1.3 var(--font-body); cursor: pointer; transition: border-color .2s, background .2s, transform .1s; }
+.btn:hover { border-color: var(--blue); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.btn--ghost { background: transparent; }
+.hero__actions .btn:first-child { background: var(--blue); border-color: var(--blue); color: #04121c; font-weight: 600; }
+[data-theme="light"] .hero__actions .btn:first-child { color: #fff; }
+
+/* Блоки */
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 30px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.block > h2 { font: 650 21px/1.3 var(--font-head); color: var(--head); display: flex; gap: 12px; align-items: baseline; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--line-soft); }
+.block > h2 .num { font: 600 12.5px/1 var(--font-mono); color: var(--blue); background: color-mix(in srgb, var(--blue) var(--tint), transparent); border-radius: 6px; padding: 5px 7px; transform: translateY(-2px); }
+.block h3 { font: 650 17px/1.4 var(--font-head); color: var(--blue); margin: 26px 0 10px; }
+.block h3.sub { font-size: 16px; margin: 26px 0 12px; }
+.sub__note { color: var(--text-3); font-weight: 400; font-size: 14px; }
+.block > h2 + h3, .block > h2 + .lp, .block > h2 + div > h3:first-child, .ref-group > h3:first-child { margin-top: 0; }
+.block p { margin: 0 0 12px; }
+.block ul, .block ol { margin: 0 0 14px 22px; }
+.block li { margin: 0 0 8px; padding-left: 2px; }
+.block li::marker { color: var(--text-3); }
+.block li > ul, .block li > ol { margin-top: 8px; }
+.block hr { display: none; }
+.block blockquote { border-left: 3px solid var(--blue); padding: 4px 0 4px 16px; color: var(--text-2); margin: 0 0 12px; }
+.kicker { font: 650 12px/1.4 var(--font-mono); color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; margin: 18px 0 8px !important; }
+
+/* Абзац с подписью (блок 1) */
+.lp { --lc: var(--blue); margin: 0 0 16px; }
+.lp--blue { --lc: var(--blue); } .lp--green { --lc: var(--green); } .lp--red { --lc: var(--red); } .lp--gold { --lc: var(--gold); }
+.lp__label { font: 700 12px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .09em; color: var(--lc); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.lp__label::before { content: ""; width: 14px; height: 2px; background: var(--lc); border-radius: 1px; }
+.lp p { margin: 0; }
+.lp--red { background: color-mix(in srgb, var(--red) 6%, transparent); border-left: 3px solid var(--red); padding: 12px 16px; border-radius: 0 10px 10px 0; }
+.lp--red .lp__label::before { display: none; }
+
+/* Таймкоды — ссылки на нужную секунду ролика */
+.tc { font: 500 .84em/1 var(--font-mono); color: var(--blue); white-space: nowrap; text-underline-offset: 3px; }
+a.tc:hover { text-decoration: underline; }
+h3 .tc, .heat .tc, td .tc, .quotes .tc { background: color-mix(in srgb, var(--blue) var(--tint), transparent); padding: 3px 6px; border-radius: 5px; font-size: .8em; }
+h3 a.tc:hover, .heat a.tc:hover, td a.tc:hover, .quotes a.tc:hover { text-decoration: none; filter: brightness(1.2); }
+h3 .tc { font-size: .78em; vertical-align: 1px; }
+.nw { white-space: nowrap; }
+
+/* Метки */
+.tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 12px/1.6 var(--font-body); white-space: nowrap; }
+.tag--meat { background: color-mix(in srgb, var(--green) var(--tint), transparent); color: var(--green); }
+.tag--water { background: color-mix(in srgb, var(--gold) var(--tint), transparent); color: var(--gold); }
+.tag--promo { background: color-mix(in srgb, var(--red) var(--tint), transparent); color: var(--red); }
+.st { display: inline-block; padding: 2px 8px; border-radius: 6px; font: 700 12px/1.6 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; margin-right: 4px; }
+.st--ok { background: color-mix(in srgb, var(--green) var(--tint), transparent); color: var(--green); }
+.st--bad { background: color-mix(in srgb, var(--red) var(--tint), transparent); color: var(--red); }
+.st--said { background: var(--surface-2); color: var(--gray); }
+.st--none { background: color-mix(in srgb, var(--gold) var(--tint), transparent); color: var(--gold); }
+
+/* Тепловая карта — строки-карточки */
+.heat { list-style: none; margin: 0 0 16px !important; display: grid; gap: 8px; }
+.heat__row { --hc: var(--gold); display: grid; grid-template-columns: 10px 128px minmax(0, 190px) minmax(0, 1fr) auto; grid-template-areas: "dot time theme what tag"; gap: 4px 14px; align-items: baseline; margin: 0 !important; padding: 11px 14px; background: var(--line-soft); border: 1px solid var(--line-soft); border-left: 3px solid var(--hc); border-radius: 8px; font-size: 14.5px; line-height: 1.5; transition: background .2s; }
+.heat__row:hover { background: color-mix(in srgb, var(--hc) 7%, transparent); }
+.heat--meat { --hc: var(--green); } .heat--water { --hc: var(--gold); } .heat--promo { --hc: var(--red); }
+.heat__row .dot { grid-area: dot; margin: 0; align-self: start; margin-top: 7px; }
+.heat__time { grid-area: time; }
+.heat__time .tc { font-size: 12.5px; }
+.heat__theme { grid-area: theme; color: var(--strong); font-weight: 600; }
+.heat__what { grid-area: what; color: var(--text); }
+.heat__row .tag { grid-area: tag; justify-self: end; }
+.heat--water .heat__theme, .heat--promo .heat__theme { color: var(--text); }
+.heat--promo .heat__what { color: var(--text-2); }
+.meat-sum { display: inline-flex; gap: 8px; align-items: baseline; padding: 10px 16px; border-radius: 10px; background: color-mix(in srgb, var(--green) 9%, transparent); border: 1px solid color-mix(in srgb, var(--green) 28%, transparent); color: var(--strong); font-size: 16px; font-weight: 600; }
+.meat-sum span { color: var(--green); font: 700 12.5px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+
+/* Мясо: карточки подразделов, поля с цветными подписями */
+#b3 { counter-reset: meat; }
+.meat { border-top: 1px solid var(--line-soft); padding-top: 18px; margin-top: 18px; }
+.block > h2 + .meat { border-top: 0; padding-top: 0; margin-top: 0; }
+.meat > h3 { margin: 0 0 10px; }
+.meat > ul { list-style: none; margin: 0 !important; display: grid; gap: 4px; }
+.fld { --fc: var(--blue); display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 2px 18px; margin: 0 !important; padding: 9px 12px; border-radius: 8px; }
+.fld__label { font: 700 12px/1.45 var(--font-mono); text-transform: uppercase; letter-spacing: .07em; color: var(--fc); padding-top: 3px; display: flex; gap: 7px; align-items: baseline; }
+.fld__label::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--fc); flex-shrink: 0; transform: translateY(-1px); }
+.fld__body > ol, .fld__body > ul { margin: 6px 0 0 20px; }
+.fld__body > ol > li { margin-bottom: 8px; }
+.fld--said, .fld--biz, .fld--model, .fld--fix, .fld--note { --fc: var(--label); }
+.fld--do { --fc: var(--green); background: color-mix(in srgb, var(--green) 6%, transparent); }
+.fld--risk { --fc: var(--red); background: color-mix(in srgb, var(--red) 6%, transparent); }
+.fld__body { color: var(--text); }
+
+
+/* Блоки 3–9 — плотная подача как у эталона: 14,5px, приглушённый текст, голубые h3 16px */
+.block:not(#b1):not(#b2) { font-size: 14.5px; line-height: 1.6; }
+.block:not(#b1):not(#b2) h3 { font-size: 16px; margin: 22px 0 8px; }
+.block:not(#b1):not(#b2) > h2 + h3, .block > h2 + .meat > h3 { margin-top: 0; }
+.block:not(#b1):not(#b2) li { margin-bottom: 6px; }
+.block h4 { font: 650 14.5px/1.4 var(--font-head); color: var(--violet); margin: 0 0 8px; }
+
+/* Инсайт / Развилка / Trade-off — метка курсивом в начале строки, лёгкая подсветка */
+.pts { list-style: none; margin: 8px 0 4px !important; display: grid; gap: 6px; }
+.pt { --pc: var(--green); }
+.block .pt { margin: 0 !important; padding: 8px 12px 8px 14px; border-left: 2px solid var(--pc); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--pc) 6%, transparent); }
+.block p.pt { margin: 8px 0 !important; }
+.pt--insight { --pc: var(--green); }
+.pt--fork { --pc: var(--violet); }
+.pt--trade { --pc: var(--gold); }
+.pt__label { font-style: italic; font-weight: 600; color: var(--pc); margin-right: 2px; }
+/* Списки слоёв и уровней внутри пункта — плашки с тонкой голубой полосой */
+.terms { list-style: none; margin: 8px 0 10px !important; display: grid; gap: 6px; }
+.block .terms > li { margin: 0 !important; padding: 8px 12px 8px 14px; border-left: 2px solid color-mix(in srgb, var(--blue) 55%, transparent); background: var(--line-soft); border-radius: 0 8px 8px 0; }
+.terms > li > strong:first-child { color: var(--strong); }
+
+/* Таблица цифр — компактно */
+#b4 table { font-size: 13.5px; }
+#b4 th { font: 600 12px/1.35 var(--font-body); letter-spacing: 0; text-transform: none; }
+#b4 td { padding: 10px 11px; color: var(--text); }
+#b4 td:first-child { color: var(--strong); }
+#b4 td:nth-child(2) { color: var(--strong); }
+#b4 td:nth-child(4) { min-width: 210px; }
+#b4 td:last-child a { white-space: nowrap; }
+.st-line + .st-line { margin-top: 8px; }
+
+/* Развилки — карточки */
+.dilemmas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 6px 0 4px; }
+.dilemma { background: var(--line-soft); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; display: flex; flex-direction: column; }
+.dilemma p { margin: 0 0 10px; }
+.dilemma .pts { margin: auto 0 0 !important; }
+.dilemma .pt { font-size: 14px; }
+
+/* Справочник — компактный список групп */
+.ents { list-style: none; margin: 0 !important; display: grid; gap: 2px; }
+.ents > li { margin: 0 !important; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+.ents > li:last-child { border-bottom: 0; }
+.ents > li > strong:first-child { color: var(--blue); font-weight: 650; margin-right: 2px; }
+
+/* Цитаты нового формата: каждая — абзац внутри blockquote */
+.quotes blockquote { border: 0; padding: 0; margin: 0; color: inherit; display: grid; gap: 12px; }
+.quotes blockquote p { margin: 0; padding: 14px 18px; background: color-mix(in srgb, var(--blue) 5%, transparent); border-left: 3px solid var(--blue); border-radius: 0 10px 10px 0; font-style: italic; font-size: 14.5px; line-height: 1.6; color: var(--strong); }
+.quotes blockquote .tc { font-style: normal; font-size: 11.5px; margin-left: 6px; opacity: .85; }
+
+/* Материалы: ссылки и реакция сообщества */
+#b8 li > strong:first-child > a { font-weight: 650; }
+
+/* Развилки — карточки в сетке (прежний формат) */
+.forks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin: 4px 0 8px; }
+.fork { background: color-mix(in srgb, var(--violet) 5%, transparent); border: 1px solid var(--line); border-top: 3px solid var(--violet); border-radius: 10px; padding: 16px; min-width: 0; }
+.fork__title { font: 650 15.5px/1.4 var(--font-head); color: var(--violet); margin-bottom: 10px; }
+.fork__opt { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 14.5px; line-height: 1.55; margin: 0 0 10px !important; }
+.fork__opt:last-child { margin-bottom: 0 !important; }
+.fork__ab { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 700 12px/1 var(--font-mono); color: var(--violet); background: color-mix(in srgb, var(--violet) 14%, transparent); }
+
+/* Модели (блок 5) */
+.models { list-style: none; margin: 0 0 18px !important; display: grid; gap: 10px; }
+.models > li { margin: 0 !important; padding: 12px 16px; border-left: 3px solid var(--violet); background: color-mix(in srgb, var(--violet) 5%, transparent); border-radius: 0 10px 10px 0; }
+.models > li > strong:first-child { color: var(--violet); font-weight: 700; }
+ol.models { counter-reset: mdl; }
+ol.models > li { counter-increment: mdl; padding: 10px 14px; }
+ol.models > li::before { content: counter(mdl) "."; font: 700 13px/1 var(--font-mono); color: var(--violet); margin-right: 8px; }
+
+/* Справочник — группы в сетке */
+.ref-grid { columns: 2 300px; column-gap: 40px; }
+.ref-group { min-width: 0; break-inside: avoid; padding-top: 1px; }
+.ref-group > h3.sub { margin: 14px 0 8px; font-size: 13px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+.ref-group ul { margin-bottom: 10px; }
+.ref-group li { font-size: 15px; }
+
+/* Таблицы: на широком — таблица, на узком — карточки */
+.tbl { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 4px 0 18px; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font: 14.5px/1.55 var(--font-body); }
+th { text-align: left; color: var(--text-3); font: 650 12px/1.4 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; background: var(--surface-2); padding: 11px 12px; }
+td { padding: 12px; border-top: 1px solid var(--line-soft); vertical-align: top; }
+td:first-child { color: var(--strong); font-weight: 550; }
+tr:hover td { background: var(--line-soft); }
+td a:not(.tc), .ref-group a, .block li a:not(.tc) { overflow-wrap: anywhere; }
+tr.total td { font-weight: 650; background: var(--surface-2); }
+
+/* Оценка полосками */
+.rating { display: grid; gap: 14px; margin: 6px 0 18px; }
+.rating__row { display: grid; grid-template-columns: 130px 64px minmax(0, 1fr); gap: 4px 16px; align-items: start; font: 14.5px/1.55 var(--font-body); }
+.rating__name { font-weight: 650; color: var(--strong); }
+.rating__val { font-family: var(--font-mono); color: var(--gold); font-weight: 600; }
+.rating__bar { --rc: var(--gold); grid-column: 1 / 3; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 2px; }
+.rating__bar--meat { --rc: var(--green); } .rating__bar--water { --rc: var(--gold); } .rating__bar--promo { --rc: var(--red); }
+.rating__bar i { display: block; height: 100%; background: var(--rc); border-radius: 3px; }
+.rating__why { grid-column: 3; grid-row: 1 / 3; color: var(--text); }
+.rating__total { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; font: 650 16px/1.4 var(--font-head); color: var(--strong); }
+.rating__total span:last-child { color: var(--gold); font-family: var(--font-mono); }
+
+/* Цитаты — плашки */
+.quotes ol { list-style: none; margin: 0 !important; display: grid; gap: 12px; }
+.quotes li { margin: 0 !important; padding: 14px 18px 14px 20px; background: color-mix(in srgb, var(--blue) 5%, transparent); border-left: 3px solid var(--blue); border-radius: 0 10px 10px 0; font-style: italic; font-size: 16.5px; line-height: 1.6; color: var(--strong); }
+.quotes li .tc { font-style: normal; margin-left: 4px; }
+
+/* Комментарии */
+#b8 li:has(.nick) { list-style: none; margin-left: -22px; padding: 10px 0 10px; border-bottom: 1px solid var(--line-soft); margin-bottom: 0; }
+.nick { font: 600 13px/1.4 var(--font-mono); color: var(--blue); }
+.cm-p { color: var(--text-3); }
+.likes { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 6px; font: 700 12px/1.5 var(--font-mono); color: var(--gold); background: color-mix(in srgb, var(--gold) var(--tint), transparent); vertical-align: 1px; }
+.likes svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Схема */
+.mermaid-wrap { background: #070b13; border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin: 6px 0 16px; overflow-x: auto; }
+pre.mermaid { font: 13px/1.5 var(--font-mono); color: var(--text-2); white-space: pre; text-align: center; }
+pre.mermaid svg { width: 100%; height: auto; }
+.mermaid-hint { display: none; align-items: center; gap: 8px; font: 600 13px/1.4 var(--font-body); color: var(--blue); background: color-mix(in srgb, var(--blue) var(--tint), transparent); border-radius: 8px; padding: 8px 12px; margin: 6px 0 8px !important; }
+.mermaid-hint.show { display: flex; }
+.mermaid-hint svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* Чек-лист */
+.checklist { list-style: none; margin: 0 0 14px !important; }
+.checklist li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 12px 10px; border-bottom: 1px solid var(--line-soft); margin: 0; border-radius: 8px; transition: background .2s; }
+.checklist li:hover { background: var(--line-soft); }
+.checklist input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin-top: 3px; border: 2px solid var(--green); border-radius: 5px; background: color-mix(in srgb, var(--green) 8%, transparent); cursor: pointer; display: grid; place-items: center; transition: background .15s; }
+.checklist input::after { content: ""; width: 10px; height: 5px; border: solid #04130c; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+.checklist input:checked { background: var(--green); }
+.checklist input:checked::after { opacity: 1; }
+[data-theme="light"] .checklist input::after { border-color: #fff; }
+.checklist li.done { background: color-mix(in srgb, var(--green) 5%, transparent); }
+.checklist li.done label { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--text-3); }
+.checklist label { cursor: pointer; color: var(--text); }
+.copy-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 6px 0 18px; font: 13px/1.4 var(--font-body); color: var(--text-3); }
+.questions { list-style: none; margin: 0 !important; counter-reset: q; display: grid; gap: 8px; }
+.questions li { counter-increment: q; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; margin: 0 !important; padding: 10px 0; color: var(--strong); }
+.questions li::before { content: counter(q); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 700 12px/1 var(--font-mono); color: var(--violet); border: 1px solid color-mix(in srgb, var(--violet) 40%, transparent); }
+
+.to-top { position: fixed; right: 20px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text-2); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .2s; box-shadow: var(--shadow); }
+.to-top.show { opacity: 1; pointer-events: auto; }
+.to-top svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.footer { color: var(--text-3); font: 13px/1.5 var(--font-body); text-align: center; margin-top: 28px; }
+
+/* Узкий экран */
+@media (max-width: 1000px) {
+  .page { display: block; padding: 0 0 80px; }
+  .toc { position: sticky; top: 0; z-index: 10; padding: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .toc__title, .toc__tools { display: none; }
+  .toc nav { display: flex; overflow-x: auto; gap: 4px; padding: 8px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toc nav::-webkit-scrollbar { display: none; }
+  .toc a { white-space: nowrap; padding: 6px 12px; flex-shrink: 0; border-left: 0; }
+  .toc a.is-active { box-shadow: inset 0 -2px 0 var(--blue); border-radius: 8px 8px 2px 2px; }
+  .toc a span { display: none; }
+  .main { padding: 14px 12px 0; }
+  html { scroll-padding-top: 58px; }
+  .heat__row { grid-template-columns: 10px 120px minmax(0, 1fr) auto; grid-template-areas: "dot time theme tag" ". what what what"; }
+}
+@media (max-width: 640px) {
+  body { font-size: 15.5px; }
+  .hero, .block { padding: 20px 16px; border-radius: 12px; }
+  .hero h1 { font-size: 23px; }
+  .hero__meta { margin-bottom: 16px; }
+  .hero__row { grid-template-columns: 1fr; gap: 14px; }
+  .score { flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 10px; border-right: 0; padding: 0; }
+  .hero__meta { gap: 2px 14px; }
+  .hero__meta span + span::before { display: none; }
+  .hero__actions .btn:first-child { flex-basis: 100%; }
+  .score__num { font-size: 52px; }
+  .hero__actions .btn { flex: 1 1 auto; justify-content: center; }
+  .block > h2 { font-size: 19px; }
+  .block h3, .meat > h3 { font-size: 16.5px; }
+  .block ul, .block ol { margin-left: 18px; }
+  .heat__row { grid-template-columns: 10px minmax(0, 1fr) auto; grid-template-areas: "dot time tag" "theme theme theme" "what what what"; padding: 10px 12px; }
+  .heat__theme { margin-top: 2px; }
+  .meat-sum { display: flex; flex-wrap: wrap; }
+  .fld { grid-template-columns: 1fr; padding: 9px 10px; }
+  .fld__label { padding-top: 0; }
+  .rating__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rating__bar { grid-column: 1 / 3; }
+  .rating__why { grid-column: 1 / 3; grid-row: auto; }
+  .forks, .dilemmas { grid-template-columns: 1fr; }
+  .block:not(#b1):not(#b2) { font-size: 15px; }
+  #b4 td:nth-child(4) { min-width: 0; }
+  #b4 td { padding: 4px 0; }
+  .quotes blockquote p { padding: 12px 14px; }
+  .ref-grid { columns: 1; }
+  .quotes li { font-size: 16px; padding: 12px 14px; }
+  .mermaid-wrap { padding: 12px; }
+  .mermaid-wrap:not(.is-fit) pre.mermaid svg { min-width: 760px; max-width: none !important; }
+  .mermaid-hint:has(+ .mermaid-wrap:not(.is-fit)) { display: flex; }
+  #b8 li:has(.nick) { margin-left: -18px; }
+  .questions li { grid-template-columns: 28px minmax(0, 1fr); }
+  /* Таблица → карточки: подпись колонки над значением */
+  .tbl { border: 0; overflow: visible; }
+  .tbl table, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl thead { display: none; }
+  .tbl tr { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; margin-bottom: 10px; background: var(--line-soft); }
+  .tbl td { border: 0; padding: 6px 0; }
+  tr:hover td { background: none; }
+  .tbl td::before { content: attr(data-label); display: inline; margin-right: 8px; color: var(--text-3); font: 650 12px/1.4 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+  .tbl td { padding: 4px 0; }
+  .tbl td:first-child { padding: 6px 0 4px; }
+  .tbl td:first-child { font-weight: 650; }
+  .tbl td:first-child::before { display: none; }
+  .to-top { right: 12px; bottom: 12px; width: 38px; height: 38px; }
+  .to-top.show { opacity: .82; }
+}
+
+@media print {
+  :root, [data-theme] { --bg: #fff; --surface: #fff; --surface-2: #f3f3f3; --sunk: #fafafa; --line: #ddd; --line-soft: #eee; --head: #000; --strong: #111; --text: #222; --text-2: #333; --text-3: #666;
+    --blue: #0369a1; --green: #047857; --gold: #a16207; --red: #b91c1c; --violet: #6d28d9; --gray: #555; --shadow: none; }
+  body { font-size: 11pt; }
+  .toc, .hero__actions, .to-top, .copy-row { display: none !important; }
+  .page { display: block; padding: 0; max-width: none; }
+  .block, .hero { box-shadow: none; break-inside: auto; border-color: #ddd; }
+  .block > h2, .meat > h3 { break-after: avoid; }
+  .heat__row, .fork, .quotes li, .fld { break-inside: avoid; }
+  .tc { background: none; padding: 0; }
+  [data-theme="dark"] .dot.c-meat { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="toc">
+    <div class="toc__title">Разбор</div>
+    <nav><a href="#b1"><span>1</span>Вердикт</a><a href="#b2"><span>2</span>Тепловая карта</a><a href="#b3"><span>3</span>Мясо</a><a href="#b4"><span>4</span>Цифры</a><a href="#b5"><span>5</span>Схема</a><a href="#b6"><span>6</span>Справочник</a><a href="#b7"><span>7</span>Цитаты</a><a href="#b8"><span>8</span>Аудитория</a><a href="#b9"><span>9</span>В работу</a></nav>
+    <div class="toc__tools"><a class="btn btn--ghost" href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Ролик</a></div>
+  </aside>
+  <main class="main">
+    
+<header class="hero" id="top">
+  <div class="badges"><span class="badge">llm</span><span class="badge">karpathy</span><span class="badge">психология-ии</span><span class="badge">контекстное-окно</span><span class="badge">rlhf</span><span class="badge">deepseek-r1</span><span class="badge">промптинг</span><span class="badge">верификация</span></div>
+  <h1>Deep Dive into LLMs like ChatGPT</h1>
+  <div class="hero__meta"><span>Andrej Karpathy</span><span>вышел 5 февраля 2025</span><span>3:31:23</span><span>11,26 млн просмотров</span></div>
+  <div class="hero__row">
+    <div class="score score--go"><span class="score__num">9,0</span><span class="score__max">/ 10</span></div>
+    <div class="verdict-box verdict-box--go">
+      <div class="verdict-box__title">Вердикт: смотреть</div>
+      <p>Одна из лучших открытых лекций об устройстве LLM: 91% чистого содержания без рекламы и нагнетания, с живыми демонстрациями и точными ментальными моделями. Если первый час про предобучение и токенизацию ты уже прошёл (твоя пауза <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=3988s" target="_blank" rel="noopener">1:06:28</a></code>), самый прикладной маршрут — от <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=3988s" target="_blank" rel="noopener">1:06:28</a></code> до <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=11715s" target="_blank" rel="noopener">3:15:15</a></code> (психология LLM, токены на размышление, DeepSeek-R1 и RLHF); последние 16 минут про обзор сервисов и большое резюме можно пропустить, так как срез моделей февраля 2025 года устарел.</p>
+    </div>
+  </div>
+  
+  <div class="hero__actions">
+    <a class="btn" href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Открыть ролик</a>
+    <a class="btn btn--ghost" href="#b9"><svg viewBox="0 0 24 24"><polyline points="4 12 9 17 20 6"/></svg>К чек-листу</a>
+    <button class="btn btn--ghost" data-theme-toggle><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Тема</button>
+    <button class="btn btn--ghost" onclick="print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Печать / PDF</button>
+  </div>
+</header>
+    <section class="block" id="b1"><h2><span class="num">01</span>Интро, вердикт и скрытая повестка спикера</h2><div class="lp lp--blue"><div class="lp__label">Кто и что</div><p>Андрей Карпатый, сооснователь OpenAI (2015), бывший старший директор по ИИ в Tesla (2017–2022) и основатель AI-школы Eureka Labs, выпустил 3,5-часовую фундаментальную лекцию о полном цикле обучения современных языковых моделей и их «психологии». В программе: сжатие интернета в базовую модель и цена токенизации, превращение симулятора текста в ассистента через симуляцию разметчика, природа галлюцинаций и разделение «память весов против рабочей памяти контекста», вычислительный бюджет на токен и опора на инструменты, рваный интеллект и модель «швейцарского сыра», переход от имитации к обучению с подкреплением (RL) на примере DeepSeek-R1 и AlphaGo, предел RLHF в непроверяемых доменах и контур развития мультимодальных агентов.</p></div>
+<div class="lp lp--green"><div class="lp__label">Для кого</div><p>предприниматели, AI-стратеги и практики, которые ежедневно строят рабочие системы на языковых моделях и хотят понимать реальные границы технологии, чтобы точно проектировать контекст, проверку и обучение клиентов.</p></div>
+<h3 class="sub">Оценка</h3>
+<div class="rating">
+<div class="rating__row"><div class="rating__name">Мясо</div><div class="rating__val">4 / 4</div><div class="rating__bar rating__bar--meat"><i style="width:100%"></i></div><div class="rating__why">193 мин из 211 (91%), верхняя граница диапазона 85%+: ни одной рекламной вставки, высокая плотность механизмов и живых примеров</div></div>
+<div class="rating__row"><div class="rating__name">Новизна</div><div class="rating__val">2,5 / 3</div><div class="rating__bar rating__bar--meat"><i style="width:83%"></i></div><div class="rating__why">Сильные концептуальные рамки: разделение «RLHF — это не настоящий RL» из-за взлома reward-модели, фиксированный бюджет вычислений на токен, «рабочая память контекста» и «швейцарский сыр»; полбалла снято, так как базовые главы про предобучение знакомы практикам, а обзор моделей февраля 2025 устарел</div></div>
+<div class="rating__row"><div class="rating__name">Применимость</div><div class="rating__val">1,5 / 2</div><div class="rating__bar rating__bar--meat"><i style="width:75%"></i></div><div class="rating__why">Даёт жёсткие инженерные правила промптинга, контекста, верификации и объяснения ИИ клиентам на ближайший месяц; полбалла снято за отсутствие готовых бизнес-процессов «под ключ» — конкретные сценарии внедрения нужно достраивать самому</div></div>
+<div class="rating__row"><div class="rating__name">Честность</div><div class="rating__val">1 / 1</div><div class="rating__bar rating__bar--meat"><i style="width:100%"></i></div><div class="rating__why">Все шесть проверенных ключевых фактов и цифр сошлись с первоисточниками, рекламы и скрытой продажи нет, спикер открыто оговаривает границы знаний и пробелы технологии</div></div>
+<div class="rating__total"><span>Итого</span><span>9 / 10</span></div>
+</div>
+<div class="lp lp--red"><div class="lp__label">Скрытая повестка</div><p>В ролике ноль коммерческих вставок, партнёрских ссылок и воронок продаж. В описании указана его текущая компания Eureka Labs (строительство AI-нативной школы) и учебная лицензия (<code>Educational Use Licensing</code>), позволяющая свободно использовать лекцию в обучении и внутренних тренингах без коммерческой перепродажи, редистрибуции и внешнего коммерческого использования; личный интерес автора прозрачен и совпадает с заявленным — репутация главного преподавателя отрасли и набор аудитории вокруг Eureka Labs и её Discord.</p></div></section><section class="block" id="b2"><h2><span class="num">02</span>Тепловая карта выпуска</h2><ol class="heat"><li class="heat__row heat--water"><i class="dot c-water"></i><span class="heat__time">`00:00`–`01:00`</span><span class="heat__theme">Введение</span><span class="heat__what">Постановка вопроса: что реально происходит за текстовым полем ChatGPT</span><span class="tag tag--water">вода</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`01:00`–`07:47`</span><span class="heat__theme">Данные предобучения</span><span class="heat__what">Разбор FineWeb (44 ТБ) и Common Crawl (2,7 млрд страниц), этапы очистки и языковых фильтров</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`07:47`–`14:27`</span><span class="heat__theme">Токенизация</span><span class="heat__what">От бит и байт к BPE, словарь GPT-4 на 100 277 токенов, живой показ Tiktokenizer</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`14:27`–`26:01`</span><span class="heat__theme">Вход/выход и нутро трансформера</span><span class="heat__what">Контекстное окно, предсказание вероятностей, stateless-математика весов на 3D-визуализаторе</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`26:01`–`31:09`</span><span class="heat__theme">Инференс</span><span class="heat__what">Стохастическое сэмплирование токен за токеном («бросок смещённой монеты»)</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`31:09`–`42:52`</span><span class="heat__theme">GPT-2, <code>llm.c</code> и GPU</span><span class="heat__what">Параметры GPT-2, живой прогон обучения в <code>llm.c</code>, падение цены с $40 тыс. до ~$600, кластеры H100</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`42:52`–`59:23`</span><span class="heat__theme">Базовая модель Llama 3.1 405B</span><span class="heat__what">Свойства базового симулятора: сжатие интернета с потерями, дословная рецитация, галлюцинации, few-shot</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--water"><i class="dot c-water"></i><span class="heat__time">`59:23`–`1:01:06`</span><span class="heat__theme">Мостик к post-training</span><span class="heat__what">Краткое резюме этапа предобучения и переход к этапу ассистента</span><span class="tag tag--water">вода</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`1:01:06`–`1:20:32`</span><span class="heat__theme">Post-training (SFT) и диалоги</span><span class="heat__what">Протокол спецтокенов (<code>im_start</code>/<code>im_end</code>), InstructGPT, разметчики, синтетика и «симуляция разметчика»</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`1:20:32`–`1:41:46`</span><span class="heat__theme">Психология LLM: галлюцинации и память</span><span class="heat__what">Почему модели выдумывают, метод допроса Llama 3, инструменты поиска и разделение «веса vs рабочая память»</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`1:41:46`–`1:46:56`</span><span class="heat__theme">Знание о себе</span><span class="heat__what">Отсутствие «я» у модели, жёстко зашитые 240 диалогов в OLMo 2 и скрытый системный промпт</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`1:46:56`–`2:01:11`</span><span class="heat__theme">Моделям нужны токены, чтобы думать</span><span class="heat__what">Ограниченный бюджет вычислений на токен, почему вреден ответ сразу, перенос расчётов и счёта в Python</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`2:01:11`–`2:07:28`</span><span class="heat__theme">Орфография и рваный интеллект</span><span class="heat__what">Почему модели путают буквы (<code>strawberry</code>) и спотыкаются на <code>9.11 vs 9.9</code> (эффект стихов Библии)</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`2:07:28`–`2:14:42`</span><span class="heat__theme">Переход SFT → RL (учебник)</span><span class="heat__what">Аналогия со школьным учебником: теория (pre-training), разобранные примеры (SFT), задачи с ключом (RL)</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`2:14:42`–`2:27:47`</span><span class="heat__theme">Механика Reinforcement Learning</span><span class="heat__what">Почему человек плохо размечает «идеальный ход мысли» для LLM, обучение методом проб и ошибок</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`2:27:47`–`2:42:07`</span><span class="heat__theme">DeepSeek-R1 и thinking-модели</span><span class="heat__what">«Ага-момент», самопроверка, рост длины цепочек, сравнение R1, o1/o3-mini и Gemini Flash Thinking</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`2:42:07`–`2:48:26`</span><span class="heat__theme">AlphaGo и «Ход 37»</span><span class="heat__what">Потолок имитации людей (SFT) и выход RL за пределы человеческих стратегий (вероятность 1 к 10 000)</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`2:48:26`–`3:09:39`</span><span class="heat__theme">RLHF и его предел</span><span class="heat__what">Reward-модель как симулятор оценщика, разрыв «генерировать vs оценивать», взлом через adversarial-примеры</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--meat"><i class="dot c-meat"></i><span class="heat__time">`3:09:39`–`3:15:15`</span><span class="heat__theme">Что впереди</span><span class="heat__what">Нативная мультимодальность, длинные агенты, соотношение «человек к агентам» и test-time training</span><span class="tag tag--meat">мясо</span></li><li class="heat__row heat--water"><i class="dot c-water"></i><span class="heat__time">`3:15:15`–`3:21:46`</span><span class="heat__theme">Где следить и где запускать</span><span class="heat__what">Срез сервисов на февраль 2025: LM Arena (уже накручивают), AI News, Together, Hyperbolic, LM Studio</span><span class="tag tag--water">вода</span></li><li class="heat__row heat--water"><i class="dot c-water"></i><span class="heat__time">`3:21:46`–`3:31:23`</span><span class="heat__theme">Большое резюме</span><span class="heat__what">Повтор всей 3-ступенчатой схемы от токенизации до RLHF и финальное напутствие проверять работу</span><span class="tag tag--water">вода</span></li></ol>
+<p class="meat-sum"><span>Мясо:</span> 193 мин из 211 (91%).</p></section><section class="block" id="b3"><h2><span class="num">03</span>Детальный разбор («Мясо»)</h2><article class="meat"><h3>1. Сжатие интернета с потерями: базовая модель как симулятор <span class="nw">документов · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=60s" target="_blank" rel="noopener">01:00</a></span></h3>
+<p>Первый этап обучения (Pre-training) берёт отфильтрованный срез интернета — например, датасет FineWeb на 44 ТБ и 15 трлн токенов, собранный на базе архива Common Crawl (по словам спикера, 2,7 млрд проиндексированных веб-страниц к 2024 году), — режет текст на ~100 тыс. символов-токенов (алгоритм BPE) и месяцами учит нейросеть на тысячах GPU предсказывать следующий токен. Итог — базовая модель (Base Model), по сути «zip-архив интернета с потерями», без памяти между вызовами и без роли помощника. Если подать ей вопрос, она статистически продолжает текст как случайную веб-страницу, может дословно цитировать часто встречавшуюся Википедию (regurgitation) и свободно додумывать события после среза знаний. При этом уже на базовой модели работает обучение в контексте (in-context learning): достаточно задать 10 примеров перевода или шаблон диалога, чтобы модель подхватила алгоритм.</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> Порог входа в обучение базовых моделей стремительно падает (воспроизведение GPT-2 2019 года в <code>llm.c</code> подешевело с ~$40 тыс. до ~$600 за сутки), а сама нейросеть остаётся статистическим автодополнителем — «волшебного разума» внутри нет.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> Для прикладных задач использовать базовые модели напрямую не имеет смысла; ценность дают примеры прямо в промпте (few-shot) — они управляют моделью сильнее абстрактных описаний роли. Риск — принимать уверенный «ремикс интернета» за проверенную базу фактов.</li>
+</ul>
+</article><article class="meat"><h3>2. Симуляция усреднённого разметчика: как рождается ассистент <span class="nw">(SFT) · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=3666s" target="_blank" rel="noopener">1:01:06</a></span></h3>
+<p>На втором этапе (Post-training / Supervised Fine-Tuning) базовую модель дообучают тем же алгоритмом за считанные часы (против месяцев предобучения), заменяя интернет-тексты на сотни тысяч или миллионы диалогов между пользователем и ассистентом. Диалог кодируется в плоскую цепочку токенов через служебные маркеры (<code>im_start</code>, <code>im_sep</code>, <code>im_end</code>). Изначально ответы писали нанятые разметчики по многосотстраничным инструкциям («будь полезным, честным и безвредным»), сегодня значительную часть диалогов генерируют сами LLM с правкой людей. Отсюда природа любого ответа в обычном чате: пользователь получает мгновенную статистическую симуляцию квалифицированного разметчика, обученного по гайду конкретной компании.</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> «Усреднённый ИИ-тон» — прямое следствие SFT-инструкций корпораций. Пока ты не подменил стиль в контексте собственными эталонами, модель имитирует безликого корпоративного подрядчика.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> В работе над авторским стилем и Экзоразумом опираться на примеры живых диалогов и текстов человека (программирование примерами), общих прилагательных вроде «пиши живо» недостаточно. Риск — перегрузить системную инструкцию противоречивыми запретами, когда модель всё равно откатится к привычному среднему тону.</li>
+</ul>
+</article><article class="meat"><h3>3. Веса против рабочей памяти: природа галлюцинаций и роль <span class="nw">инструментов · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=4832s" target="_blank" rel="noopener">1:20:32</a></span></h3>
+<p>Галлюцинации заложены в саму схему SFT: разметчики в обучающих диалогах всегда отвечали уверенно, поэтому модель на вопрос о вымышленном человеке (Orson Kovacs) копирует уверенный тон и фабрикует биографию. Лечат это двумя способами. Первый — «допрос модели» (подход Meta в Llama 3): проверяют на фактах, где модель путается, и докладывают в обучение примеры с честным ответом «я не знаю», привязывая внутренний сигнал неуверенности к отказу. Второй — инструменты (Tool Use): модель учится выдавать спецтокены веб-поиска, движок ставит генерацию на паузу, забирает страницы из поиска и вставляет их прямо в контекстное окно. Карпатый формулирует ключевой закон психологии LLM: знания в параметрах — это смутное воспоминание о прочитанном месяц назад, а текст в контекстном окне — «рабочая память» прямо перед глазами.</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> «Рабочая память на столе» бьёт память весов даже на общеизвестной классике — сам Карпатый для пересказа главы «Гордости и предубеждения» копирует текст главы в промпт.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> В контурах НУ и Экзоразума никогда не полагаться на «знания из головы модели» по клиенту, продукту или рынку: подкладывать первоисточники в контекст или включать поиск. Риск — забить контекстное окно лишним мусором и размыть внимание модели на реально важных фактах.</li>
+</ul>
+</article><article class="meat"><h3>4. Фиксированный бюджет на токен: почему моделям нужны токены, чтобы <span class="nw">думать · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=6416s" target="_blank" rel="noopener">1:46:56</a></span></h3>
+<p>За один проход вперёд (forward pass) через фиксированное число слоёв трансформера модель может выполнить строго ограниченный объём вычислений. Если просить модель выдать финальный ответ сразу в первом токене, она вынуждена «угадать» результат за один шаг, а всё последующее объяснение превращается в постфактум-оправдание уже написанного числа. На примере задачи про яблоки и апельсины модель легко ошибается при требовании ответить в один токен, но решает задачу верно, когда расписывает промежуточные шаги. При этом даже пошаговая «арифметика в уме» ненадёжна — для расчётов и подсчёта объектов (например, 177 точек) Карпатый прямо велит вызывать инструмент кода (Python): скопировать строку в скрипт и посчитать интерпретатором модели на порядок проще, чем считать «в уме».</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> Промежуточные рассуждения в ответе модели нужны самой модели, а не читателю — без них ей буквально не хватает вычислений, чтобы дойти до верного вывода.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> В аналитических и стратегических промптах требовать сначала выписать факты, расчёты и критерии, и только в конце выносить оценку или решение; всю математику, таблицы и подсчёты отдавать Python. Риск — требовать от агента сразу короткий вердикт «одним числом» и получать правдоподобную галлюцинацию с красивым обоснованием.</li>
+</ul>
+</article><article class="meat"><h3>5. Рваный интеллект (Jagged Intelligence): почему олимпиадник ошибается на 9.11 и <span class="nw">9.9 · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=7271s" target="_blank" rel="noopener">2:01:11</a></span></h3>
+<p>Из-за токенизации нейросеть видит куски-токены вместо отдельных букв (<code>ubiquitous</code> = 3 токена), поэтому базовые задачи на орфографию, извлечение каждой третьей буквы и знаменитый подсчёт букв <code>r</code> в слове <code>strawberry</code> системно ломаются без Python. Но сбои бывают и без логичного объяснения: модель, решающая олимпиадные задачи уровня PhD, на живом показе Карпатого уверенно заявляет, что <code>9.11</code> больше <code>9.9</code> (по наблюдениям исследователей, внутри активируются нейроны, связанные с нумерацией стихов Библии). Это и есть феномен «рваного интеллекта» (Jagged Intelligence): высочайшая компетентность соседствует со случайными провалами в элементарных точках.</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> Интеллект LLM неравномерен (в финале лекции Карпатый закрепляет это образом «швейцарского сыра») — сильный результат в сложной стратегии не гарантирует отсутствия глупой ошибки в соседнем абзаце или цифре.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> Относиться к модели как к мощному, но ненадёжному инструменту первого черновика и строить обязательный контур независимой проверки (отдельный верификатор, код, человек). Риск — отдавать клиенту невычитанный «автопилот» и подорвать доверие на одной нелепой «дырке в сыре».</li>
+</ul>
+</article><article class="meat"><h3>6. Обучение с подкреплением (RL) и прорыв DeepSeek-R1: выход за потолок <span class="nw">имитации · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=7648s" target="_blank" rel="noopener">2:07:28</a></span></h3>
+<p>Карпатый объясняет три этапа обучения через школьный учебник: теория — это pre-training, разобранные примеры автора — SFT, а задачи в конце главы с ответом в ключе — Reinforcement Learning (RL). Главная слабость SFT в том, что человек не знает, какая цепочка токенов оптимальна для чужого «когнитивного аппарата» нейросети, а простое подражание людям упирается в потолок эксперта (как показала кривая AlphaGo против Ли Седоля, где только RL открыл «Ход 37» с человеческой вероятностью 1 к 10 000). В проверяемых доменах (математика, код) модель решает задачу тысячи раз, и подкрепляются пути, давшие верный ответ. В статье DeepSeek-R1 этот подход впервые публично показал самопроизвольное рождение «внутреннего монолога»: ответы удлинились, а модель сама открыла самопроверку, возврат назад и «ага-моменты» без ручного прописывания этих ходов людьми.</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> Thinking-модели (RL) — это качественно иной класс систем, чем обычные SFT-чаты: они тратят токены на поиск и перепроверку решения, но для 80–90% простых бытовых и справочных запросов (по личному опыту Карпатого) такой режим избыточен и только замедляет работу.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> Разводить стек по сложности задачи: быстрые SFT-модели — для рутины и фактов из контекста, thinking-модели — для архитектуры, кода, сложных стратегий и проверки логики. Риск — платить временем и бюджетом за «глубокое мышление» на тривиальных запросах или ждать от thinking-модели чуда в чистом копирайтинге.</li>
+</ul>
+</article><article class="meat"><h3>7. Предел RLHF: почему симуляция человеческого вкуса <span class="nw">взламывается · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=10106s" target="_blank" rel="noopener">2:48:26</a></span></h3>
+<p>В непроверяемых доменах (шутки, стихи, пересказ текста, творческое письмо) нет точного «ключа в конце учебника», а просить людей оценить миллиард вариантов невозможно. RLHF (Reinforcement Learning from Human Feedback) обходит это через прокладку: люди ранжируют несколько тысяч вариантов (оценивать и сортировать человеку намного проще, чем писать идеал с нуля — разрыв «дискриминатор против генератора»), на этих оценках обучают отдельную нейросеть-оценщика (Reward Model), и дальше обучение с подкреплением идёт уже по оценкам этой модели. Главная проблема: reward-модель — лишь несовершенный симулятор человека на миллиардах параметров, и при долгом обучении RL неизбежно находит «дыры» (adversarial examples), где полная бессмыслица вроде повтора слова «the» получает оценку 1.0. Поэтому RLHF приходится останавливать через несколько сотен шагов.</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> «RLHF — это не настоящий RL»: в творческих и маркетинговых задачах нейросеть нельзя «прокачать бесконечно», как в математике или го, а попытка угодить усреднённой reward-модели закрепляет предсказуемый, слегка стерильный стиль.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> Не надеяться, что «следующая версия модели сама начнёт писать гениальные продающие тексты без правки». Использовать сильную сторону человека (легче выбрать лучшее из 3–5 вариантов, чем писать с нуля): генерировать варианты с опорой на эталоны голоса и отбирать/править руками. Риск — строить полностью автономные контент-конвейеры без человеческого редакторского отбора.</li>
+</ul>
+</article><article class="meat"><h3>8. Контур будущего: мультимодальность, длинные агенты и надзор <span class="nw">человека · <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=11379s" target="_blank" rel="noopener">3:09:39</a></span></h3>
+<p>Карпатый выделяет четыре вектора развития, опирающихся на ту же токеновую механику: нативная мультимодальность (аудио и изображения режутся на токены и идут в тот же поток без смены архитектуры), длинные автономные агенты (от задач на секунды к задачам на минуты и часы с промежуточными отчётами), управление компьютером от имени пользователя (пример — ранний Operator от OpenAI) и потребность в обучении во время работы (Test-Time Training), потому что сегодня веса модели заморожены после релиза, а бесконечное раздувание контекстного окна плохо масштабируется. Роль человека смещается к цифровому аналогу фабричного показателя «соотношение человек к роботам» — к надзору за несколькими параллельными агентами (human-to-agent ratio).</p>
+<ul class="pts">
+<li class="pt pt--insight"><em class="pt__label">Инсайт:</em> Главный навык ближайших лет — управление соотношением «человек к агентам»: ставить задачи, проверять контрольные точки и держать память проектов в порядке, пока у моделей нет настоящего обучения в реальном времени.</li>
+<li class="pt pt--fork"><em class="pt__label">Развилка:</em> Строить свою рабочую систему вокруг внешней файловой памяти и коротких контрольных гейтов (то, что уже делается в Studio и Экзоразум). Риск — раздувать контекст одной бесконечной сессией до деградации качества вместо чистых сводок и обновлений контекста.</li>
+</ul></article></section><section class="block" id="b4"><h2><span class="num">04</span>Сводка цифр, бенчмарков и управленческих развилок</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Показатель</th>
+<th>Значение спикера</th>
+<th>Контекст и значение для бизнеса</th>
+<th>Оценка реалистичности</th>
+<th>Источник</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Показатель">Объём датасета FineWeb</td>
+<td data-label="Значение спикера">~44 ТБ диска, 15 трлн токенов; Common Crawl — 2,7 млрд страниц к 2024 году <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=129s" target="_blank" rel="noopener">02:09</a></code>, <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=164s" target="_blank" rel="noopener">02:44</a></code>, <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=868s" target="_blank" rel="noopener">14:28</a></code></td>
+<td data-label="Контекст и значение для бизнеса">Весь очищенный текстовый интернет для предобучения помещается на пару дисков; главная ценность — в фильтрации и качестве, а не в «сыром объёме»</td>
+<td data-label="Оценка реалистичности"><span class="st st--ok">проверено</span> — FineWeb содержит свыше 15 трлн токенов (~44 ТБ) из 96 снимков Common Crawl; ~2,7 млрд страниц соответствует масштабу отдельного снимка архива</td>
+<td data-label="Источник"><a href="https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1" target="_blank" rel="noopener">HuggingFace FineWeb</a></td>
+</tr>
+<tr>
+<td data-label="Показатель">Словарь токенизатора GPT-4 (<code>cl100k_base</code>)</td>
+<td data-label="Значение спикера">100 277 токенов <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=708s" target="_blank" rel="noopener">11:48</a></code>, <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=739s" target="_blank" rel="noopener">12:19</a></code></td>
+<td data-label="Контекст и значение для бизнеса">Задаёт баланс между длиной контекста и размером словаря; объясняет, почему модель работает с кусками текста вместо отдельных букв</td>
+<td data-label="Оценка реалистичности"><span class="st st--ok">проверено</span> — стандартный размер словаря <code>cl100k_base</code> в tiktoken/OpenAI составляет 100 277 токенов</td>
+<td data-label="Источник"><a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">Tiktokenizer</a></td>
+</tr>
+<tr>
+<td data-label="Показатель">Стоимость воспроизведения GPT-2 (1,5–1,6 млрд параметров)</td>
+<td data-label="Значение спикера">~$40 000 в 2019 → ~$600 за 1 день в <code>llm.c</code> (потенциально ~$100) <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=1904s" target="_blank" rel="noopener">31:44</a></code>, <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=2007s" target="_blank" rel="noopener">33:27</a></code></td>
+<td data-label="Контекст и значение для бизнеса">Демонстрирует удешевление вычислений и алгоритмов в десятки раз за 5 лет; барьер входа на вчерашний уровень стремится к нулю</td>
+<td data-label="Оценка реалистичности"><span class="st st--ok">проверено</span> — в <code>llm.c</code> воспроизведение GPT-2 1.5B на 8×H100 стоило ~$672 за ~24 ч против десятков тысяч долларов в 2019</td>
+<td data-label="Источник"><a href="https://github.com/karpathy/llm.c/discussions/677" target="_blank" rel="noopener">llm.c GitHub #677</a></td>
+</tr>
+<tr>
+<td data-label="Показатель">Параметры и срез Llama 3.1 405B</td>
+<td data-label="Значение спикера">405 млрд параметров, 15 трлн токенов, срез знаний конец 2023 <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=2771s" target="_blank" rel="noopener">46:11</a></code>, <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=3264s" target="_blank" rel="noopener">54:24</a></code></td>
+<td data-label="Контекст и значение для бизнеса">Показывает масштаб открытых весов и жёсткое ограничение памяти модели без веб-поиска и внешнего контекста</td>
+<td data-label="Оценка реалистичности"><span class="st st--ok">проверено</span> — в статье <em>The Llama 3 Herd of Models</em> указано 405B, &gt;15T (~15,6T) токенов и cutoff декабрь 2023</td>
+<td data-label="Источник"><a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">arXiv:2407.21783</a></td>
+</tr>
+<tr>
+<td data-label="Показатель">DeepSeek-R1: лицензия и эффект RL</td>
+<td data-label="Значение спикера">Открытые веса под MIT, «ага-момент» и рост длины цепочек размышлений <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=9033s" target="_blank" rel="noopener">2:30:33</a></code>, <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=11779s" target="_blank" rel="noopener">3:16:19</a></code></td>
+<td data-label="Контекст и значение для бизнеса">Открытие весов сделало передовые рассуждающие модели доступными вне закрытых API и подтвердило силу чистого RL на проверяемых задачах</td>
+<td data-label="Оценка реалистичности"><span class="st st--ok">проверено</span> — код и веса DeepSeek-R1 вышли под лицензией MIT; феномен «aha moment» и рост длины ответов описаны в статье</td>
+<td data-label="Источник"><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">arXiv:2501.12948</a></td>
+</tr>
+<tr>
+<td data-label="Показатель">Вероятность «Хода 37» AlphaGo у человека</td>
+<td data-label="Значение спикера">~1 к 10 000 <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=9926s" target="_blank" rel="noopener">2:45:26</a></code></td>
+<td data-label="Контекст и значение для бизнеса">Наглядное доказательство того, что RL выходит за потолок человеческой имитации (SFT) в проверяемых средах</td>
+<td data-label="Оценка реалистичности"><span class="st st--ok">проверено</span> — оценка policy network DeepMind для 37-го хода против Ли Седоля (2016) составляла ~1 к 10 000</td>
+<td data-label="Источник"><a href="https://discovery.ucl.ac.uk/id/eprint/10045895/1/agz_unformatted_nature.pdf" target="_blank" rel="noopener">AlphaGo Nature / UCL</a></td>
+</tr>
+<tr>
+<td data-label="Показатель">Доля быстрых SFT-моделей в повседневной работе спикера</td>
+<td data-label="Значение спикера">~80–90% запросов — обычная модель, thinking — только на сложные задачи <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=9629s" target="_blank" rel="noopener">2:40:29</a></code></td>
+<td data-label="Контекст и значение для бизнеса">Практическая ориентировка для экономии времени и лимитов в рабочем стеке</td>
+<td data-label="Оценка реалистичности"><span class="st st--said">сказал спикер</span> — личная оценка привычек Карпатого на февраль 2025</td>
+<td data-label="Источник">—</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Управленческие развилки (Dilemmas &amp; Trade-offs)</h3>
+<div class="dilemmas"><div class="dilemma"><h4>1. Память модели (веса) vs Явный контекст (рабочая память)</h4>
+<p>Спрашивать модель «по памяти» ради скорости ИЛИ каждый раз подкладывать в контекст первоисточники, профиль и факты.</p>
+<ul class="pts">
+<li class="pt pt--trade"><em class="pt__label">Trade-off:</em> Выигрываешь в точности, попадании в голос и отсутствии галлюцинаций, платишь дисциплиной ведения папок (<code>my-context/</code>, <code>brand/</code>, <code>knowledge/</code>) и объёмом входных токенов.</li>
+</ul>
+</div><div class="dilemma"><h4>2. Быстрая SFT-модель vs Глубокая Thinking-модель (RL)</h4>
+<p>Гнать все задачи через тяжёлую рассуждающую модель ИЛИ держать двухуровневый маршрут: быстрая модель для рутины, thinking — для сложной логики и кода.</p>
+<ul class="pts">
+<li class="pt pt--trade"><em class="pt__label">Trade-off:</em> На двухуровневом маршруте экономишь время ожидания и лимиты подписок, но платишь необходимостью самому классифицировать сложность задачи (или зашить это в роутинг агентов).</li>
+</ul>
+</div><div class="dilemma"><h4>3. Пошаговые рассуждения «в уме» vs Вынос в код и инструменты</h4>
+<p>Просить LLM считать, сверять таблицы и анализировать строки текстом ИЛИ заставлять её вызывать Python/поиск.</p>
+<ul class="pts">
+<li class="pt pt--trade"><em class="pt__label">Trade-off:</em> При выносе в инструменты резко падает доля глупых ошибок («швейцарский сыр»), но требуется среда с доступом к коду и базовый контроль скрипта.</li>
+</ul>
+</div><div class="dilemma"><h4>4. Попытка «выжать идеал» из RLHF-чата vs Генерация вариантов + человеческий отбор</h4>
+<p>Докручивать один промпт до «идеального текста» с первого раза ИЛИ опираться на разрыв «дискриминатор проще генератора» — просить 3–5 вариантов на эталонах и отбирать глазами.</p>
+<ul class="pts">
+<li class="pt pt--trade"><em class="pt__label">Trade-off:</em> Отбор и правка вариантов тратят твоё внимание, но стабильно дают живой авторский результат, недостижимый для голой RLHF-генерации.</li>
+</ul></div></div></section><section class="block" id="b5"><h2><span class="num">05</span>Ментальные модели и схема</h2><ol class="models">
+<li><strong>«Учебник школьника» (Pre-training → SFT → RL):</strong> предобучение — чтение параграфов теории (база знаний); SFT — изучение готовых решений автора (имитация формата); RL — самостоятельное решение задач из конца главы по ответу в ключе (рождение собственного мышления). Ломается в непроверяемых областях, где нет однозначного ключа.</li>
+<li><strong>«Смутное воспоминание vs рабочая память на столе»:</strong> веса нейросети хранят размытый отпечаток прочитанного в прошлом, а контекстное окно — это документы, разложенные прямо перед глазами сейчас. Всё критичное для точности должно лежать «на столе».</li>
+<li><strong>«Симулятор разметчика»:</strong> обычный чат-ассистент — это мгновенная статистическая имитация эксперта-подрядчика, работающего по корпоративной методичке. Отсюда и вежливый усреднённый тон, и склонность уверенно додумывать ответ там, где методичка требовала отвечать.</li>
+<li><strong>«Токены как вычислительный бюджет»:</strong> на каждый сгенерированный токен тратится почти фиксированный, небольшой квант вычислений. Чем сложнее вывод, тем больше промежуточных токенов (или вызовов кода) нужно дать модели до финального ответа.</li>
+<li><strong>«Швейцарский сыр» (Jagged Intelligence):</strong> возможности LLM не образуют ровного уровня IQ — рядом с блестящим решением олимпиадной задачи всегда есть случайные «дырки» вроде <code>9.11 &gt; 9.9</code>. Без внешней проверки и ответственности человека модель не годится для слепого автопилота.</li>
+</ol>
+<p class="mermaid-hint"><svg viewBox="0 0 24 24"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="3" y1="12" x2="21" y2="12"/></svg>Схема шире экрана — листайте вбок</p><div class="mermaid-wrap"><pre class="mermaid" data-src="flowchart TD
+    subgraph S1[&quot;Этап 1 · Pre-training (месяцы, тыс. GPU)&quot;]
+        A[&quot;Интернет / FineWeb&lt;br/&gt;44 ТБ · 15 трлн токенов&quot;] --&gt; B[&quot;BPE-токенизация&lt;br/&gt;~100 тыс. символов&quot;]
+        B --&gt; C[&quot;Трансформер: прогноз&lt;br/&gt;следующего токена&quot;]
+        C --&gt; D[&quot;Base Model&lt;br/&gt;сжатие интернета с потерями&quot;]
+    end
+
+    subgraph S2[&quot;Этап 2 · Post-training / SFT (часы)&quot;]
+        D --&gt; E[&quot;Диалоги user/assistant&lt;br/&gt;спецтокены im_start / im_end&quot;]
+        E --&gt; F[&quot;SFT-ассистент&lt;br/&gt;симулятор разметчика&quot;]
+    end
+
+    subgraph S3[&quot;Этап 3 · RL и выбор ветки&quot;]
+        F --&gt; G{&quot;Задача проверяемая?&lt;br/&gt;код, математика, факты&quot;}
+        G -- &quot;Да: точный ключ&quot; --&gt; H[&quot;Чистый RL (DeepSeek-R1 / o1)&lt;br/&gt;пробы → ага-моменты → самопроверка&quot;]
+        G -- &quot;Нет: стиль, тексты&quot; --&gt; I[&quot;RLHF через Reward Model&lt;br/&gt;симулятор вкуса людей&quot;]
+        I --&gt; J[&quot;Остановка через сотни шагов&lt;br/&gt;иначе взлом adversarial-примерами&quot;]
+    end
+
+    subgraph S4[&quot;Практика и работа с &#x27;швейцарским сыром&#x27;&quot;]
+        H --&gt; K[&quot;Рабочий запрос&quot;]
+        J --&gt; K
+        K --&gt; L[&quot;Рабочая память: файлы в контекст&lt;br/&gt;+ пошаговые токены&quot;]
+        L --&gt; M[&quot;Инструменты: веб-поиск и Python&lt;br/&gt;вместо счёта и памяти &#x27;в уме&#x27;&quot;]
+        M --&gt; N[&quot;Проверка человеком / верификатором&quot;]
+        N -- &quot;Найдена дырка в сыре&quot; --&gt; L
+    end
+
+    style S1 fill:#0f172a,stroke:#38bdf8,color:#fff
+    style S2 fill:#1e293b,stroke:#a78bfa,color:#fff
+    style S3 fill:#0f172a,stroke:#fbbf24,color:#fff
+    style S4 fill:#1e293b,stroke:#34d399,color:#fff
+">flowchart TD
+    subgraph S1[&quot;Этап 1 · Pre-training (месяцы, тыс. GPU)&quot;]
+        A[&quot;Интернет / FineWeb&lt;br/&gt;44 ТБ · 15 трлн токенов&quot;] --&gt; B[&quot;BPE-токенизация&lt;br/&gt;~100 тыс. символов&quot;]
+        B --&gt; C[&quot;Трансформер: прогноз&lt;br/&gt;следующего токена&quot;]
+        C --&gt; D[&quot;Base Model&lt;br/&gt;сжатие интернета с потерями&quot;]
+    end
+
+    subgraph S2[&quot;Этап 2 · Post-training / SFT (часы)&quot;]
+        D --&gt; E[&quot;Диалоги user/assistant&lt;br/&gt;спецтокены im_start / im_end&quot;]
+        E --&gt; F[&quot;SFT-ассистент&lt;br/&gt;симулятор разметчика&quot;]
+    end
+
+    subgraph S3[&quot;Этап 3 · RL и выбор ветки&quot;]
+        F --&gt; G{&quot;Задача проверяемая?&lt;br/&gt;код, математика, факты&quot;}
+        G -- &quot;Да: точный ключ&quot; --&gt; H[&quot;Чистый RL (DeepSeek-R1 / o1)&lt;br/&gt;пробы → ага-моменты → самопроверка&quot;]
+        G -- &quot;Нет: стиль, тексты&quot; --&gt; I[&quot;RLHF через Reward Model&lt;br/&gt;симулятор вкуса людей&quot;]
+        I --&gt; J[&quot;Остановка через сотни шагов&lt;br/&gt;иначе взлом adversarial-примерами&quot;]
+    end
+
+    subgraph S4[&quot;Практика и работа с &#x27;швейцарским сыром&#x27;&quot;]
+        H --&gt; K[&quot;Рабочий запрос&quot;]
+        J --&gt; K
+        K --&gt; L[&quot;Рабочая память: файлы в контекст&lt;br/&gt;+ пошаговые токены&quot;]
+        L --&gt; M[&quot;Инструменты: веб-поиск и Python&lt;br/&gt;вместо счёта и памяти &#x27;в уме&#x27;&quot;]
+        M --&gt; N[&quot;Проверка человеком / верификатором&quot;]
+        N -- &quot;Найдена дырка в сыре&quot; --&gt; L
+    end
+
+    style S1 fill:#0f172a,stroke:#38bdf8,color:#fff
+    style S2 fill:#1e293b,stroke:#a78bfa,color:#fff
+    style S3 fill:#0f172a,stroke:#fbbf24,color:#fff
+    style S4 fill:#1e293b,stroke:#34d399,color:#fff
+</pre></div></section><section class="block" id="b6"><h2><span class="num">06</span>Справочник сущностей</h2><div class="lp lp--blue"><div class="lp__label">Компании и институты</div><p>OpenAI (разработчик GPT-2, GPT-4o, o1/o3-mini, InstructGPT, Operator), Meta (разработчик открытой Llama 3.1), DeepSeek (китайская лаборатория, автор открытой DeepSeek-R1), Anthropic (создатель Claude Sonnet, часть авторов RLHF), Google / DeepMind (Gemini 2.0 Flash Thinking, AlphaGo), Hugging Face (датасет FineWeb, Inference Playground), Allen Institute for AI / AI2 (полностью открытая модель OLMo 2), Nvidia (GPU H100), Scale AI и Upwork (площадки найма разметчиков для InstructGPT), Common Crawl (открытый архив веб-страниц с 2007 года), Lambda (облачная аренда GPU), xAI (разработчик моделей в рейтинге LM Arena), Eureka Labs (AI-школа Андрея Карпатого).</p></div>
+<div class="lp lp--blue"><div class="lp__label">Модели и датасеты</div><p>GPT-2 (эталон современной архитектуры 2019 года), GPT-4 / GPT-4o (базовая SFT+RLHF модель и токенизатор <code>cl100k_base</code>), o1 / o3-mini / o3-mini-high (thinking-модели OpenAI), Llama 3.1 405B Base и Instruct (крупная открытая модель Meta), DeepSeek-R1 (открытая RL-модель под MIT), Gemini 2.0 Flash Thinking (экспериментальная thinking-модель Google), Falcon 7B и Mistral 7B (старые модели для демонстрации галлюцинаций), Gemma 2 2B (малая модель для показа множественных прогонов), OLMo 2 (открытый микс SFT с 240 зашитыми диалогами), FineWeb (открытый датасет предобучения), OpenAssistant и UltraChat (открытые и синтетические SFT-датасеты).</p></div>
+<div class="lp lp--blue"><div class="lp__label">Инструменты и сервисы</div><p>Tiktokenizer (визуализатор разбиения текста на токены), 3D Transformer Visualizer (визуализация слоёв трансформера), <code>llm.c</code> (проект Карпатого по обучению GPT-2 на C/CUDA), Hyperbolic (хостинг базовой Llama 3.1 405B), Together.ai (американский облачный хостинг открытых моделей вроде DeepSeek-R1), LM Studio (локальный запуск дистиллированных моделей на MacBook), LM Arena (слепой рейтинг моделей по оценкам людей), AI News (дайджест новостей ИИ от swyx), Excalidraw (доска для схем лекции).</p></div>
+<div class="lp lp--blue"><div class="lp__label">Исследования и концепты</div><p>Byte Pair Encoding / BPE (алгоритм сжатия текста в токены), In-Context Learning и Few-Shot Prompting (обучение модели по примерам в окне), Regurgitation (дословное воспроизведение обучающих данных), Tool Use (вызов поиска и кода через спецтокены), Jagged Intelligence / «швейцарский сыр» (неравномерность интеллекта LLM), RLHF и Reward Model (обучение по имитации человеческих оценок), Adversarial Examples (примеры взлома модели вознаграждения), Test-Time Training (гипотеза обучения модели в процессе работы).</p></div></section><section class="block quotes" id="b7"><h2><span class="num">07</span>Золотые формулировки и панчлайны выпуска</h2><blockquote>
+<p>«Вы говорите не с волшебным ИИ, а с усреднённым разметчиком. Этот усреднённый разметчик, скорее всего, довольно высокой квалификации, но вы говорите с мгновенной симуляцией такого человека, которого наняли бы для создания этих датасетов.» <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=4697s" target="_blank" rel="noopener">1:18:17</a></p>
+<p>«Знания в параметрах нейросети — это смутное воспоминание. Знания в токенах, которые составляют контекстное окно, — это рабочая память.» <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=5965s" target="_blank" rel="noopener">1:39:25</a></p>
+<p>«Она создаёт все эти промежуточные результаты. Они не для вас, они для модели: если модель не создаст эти промежуточные результаты для себя, она не сможет дойти до [ответа] три.» <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=6816s" target="_blank" rel="noopener">1:53:36</a></p>
+<p>«Я воспринимаю RLHF не как настоящий RL, потому что функцию вознаграждения можно обмануть. Это скорее небольшая донастройка, маленькое улучшение; сюда нельзя просто добавить больше вычислений, запускать дольше и получить гораздо более сильные, магические результаты.» <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=11176s" target="_blank" rel="noopener">3:06:16</a></p>
+<p>«Я называю это моделью «швейцарского сыра» возможностей LLM: модели поразительно сильны во множестве дисциплин, но затем почти случайно проваливаются в отдельных уникальных случаях. […] Проверяйте их работу, используйте их как инструменты, для вдохновения, для первого черновика — работайте с ними как с инструментами и в конечном счёте сами отвечайте за продукт своей работы.» <a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=11332s" target="_blank" rel="noopener">3:08:52</a></p>
+</blockquote></section><section class="block" id="b8"><h2><span class="num">08</span>Внешний фактчек, ссылки и реакция сообщества</h2><h3>Ссылки из описания</h3>
+<ul>
+<li><a href="https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1" target="_blank" rel="noopener">FineWeb (Hugging Face)</a> — подробный разбор сборки 15-триллионного датасета предобучения.</li>
+<li><a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">Tiktokenizer</a> — интерактивный просмотр разбиения текста и диалогов на токены.</li>
+<li><a href="https://bbycroft.net/llm" target="_blank" rel="noopener">3D-визуализатор трансформера</a> — наглядная схема слоёв внимания и прохождения токенов внутри нейросети.</li>
+<li><a href="https://github.com/karpathy/llm.c/discussions/677" target="_blank" rel="noopener">llm.c: воспроизведение GPT-2</a> — технический отчёт Карпатого об обучении GPT-2 1.5B за ~$600–672.</li>
+<li><a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Статья Llama 3 (arXiv)</a> — архитектура Llama 3.1 405B и методика борьбы с галлюцинациями.</li>
+<li><a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Статья InstructGPT (arXiv)</a> — первоисточник по SFT, найму разметчиков и инструкциям.</li>
+<li><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">Статья DeepSeek-R1 (arXiv)</a> — открытое описание RL для рассуждающих моделей и «ага-момента».</li>
+<li><a href="https://discovery.ucl.ac.uk/id/eprint/10045895/1/agz_unformatted_nature.pdf" target="_blank" rel="noopener">Статья AlphaGo (PDF)</a> и <a href="https://www.youtube.com/watch?v=HT-UZkiOLv8" target="_blank" rel="noopener">разбор Хода 37</a> — сравнение потолка имитации людей и силы RL.</li>
+<li><a href="https://drive.google.com/file/d/1EZh5hNDzxMMy05uLhVryk061QYQGTxiN/view?usp=sharing" target="_blank" rel="noopener">Схема Excalidraw из лекции</a> — исходный файл доски, которую Карпатый рисовал 3,5 часа.</li>
+<li><a href="https://app.hyperbolic.xyz/" target="_blank" rel="noopener">Hyperbolic</a>, <a href="https://api.together.xyz/playground" target="_blank" rel="noopener">Together AI Playground</a>, <a href="https://huggingface.co/spaces/huggingface/inference-playground" target="_blank" rel="noopener">Hugging Face Playground</a>, <a href="https://lmstudio.ai/" target="_blank" rel="noopener">LM Studio</a> — площадки для запуска базовых, открытых и локальных моделей.</li>
+<li><a href="https://lmarena.ai/" target="_blank" rel="noopener">LM Arena</a> и <a href="https://buttondown.com/ainews" target="_blank" rel="noopener">AI News</a> — рейтинг моделей (с оговоркой спикера про накрутки) и регулярный дайджест новостей ИИ.</li>
+</ul>
+<h3>Реакция сообщества</h3>
+<ul>
+<li><strong>Редкая ценность бесплатной глубины</strong> (@p10dushyanthac, 8 900 лайков — самый залайканный комментарий): в эпоху, когда каждый монетизирует любую крупицу знаний, 3,5-часовая плотная лекция в открытом доступе воспринимается аудиторией как главный учебник по теме.</li>
+<li><strong>Умение объяснять от первых принципов без жаргона</strong> (<span class="nick">@chetansingh4047</span><span class="cm-p">, </span><span class="likes"><svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>772 лайка</span>; <span class="nick">@drendelous</span><span class="cm-p">, </span><span class="likes"><svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>781 лайк</span>; <span class="nick">@CleoAbram</span><span class="cm-p">, </span><span class="likes"><svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>706 лайков</span>; <span class="nick">@kaidannik</span><span class="cm-p">, </span><span class="likes"><svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>283 лайка</span>): зрители отмечают отсутствие мемов, крикливого монтажа и демонстрации превосходства — сложная архитектура разложена от первых принципов так, что её понимает и широкая нетехническая аудитория.</li>
+<li><strong>Систематизация разрозненных знаний</strong> (<span class="nick">@fatemehshahrokhshahi256</span><span class="cm-p">, </span><span class="likes"><svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>216 лайков</span>): «После чтения бесчисленных научных статей это видео стало недостающим звеном, которое связало всё воедино».</li>
+<li><strong>Заметный спам-след в топе комментариев</strong> (@ChristineCewa, 4 800 лайков; @rekharanirekharani5785, 1 100 лайков): два высоко поднятых комментария (по оценке разбора — накрученная реклама стороннего сервиса AICarma под видом откликов на раздел о галлюцинациях и на сложность LLM); полезное напоминание фильтровать даже топ-комментарии под популярными видео.</li>
+</ul></section><section class="block" id="b9"><h2><span class="num">09</span>Применение: чек-лист и вопросы к себе</h2><h3>Чек-лист действий (на 7–30 дней)</h3>
+<ol class="checklist"><li><input type="checkbox" id="ck0"><label for="ck0"><strong>Досмотреть прикладной блок с твоей паузы:</strong> пройти отрезок <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=3988s" target="_blank" rel="noopener">1:06:28</a></code>–<code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=11379s" target="_blank" rel="noopener">3:09:39</a></code> (или хотя бы <code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=4832s" target="_blank" rel="noopener">1:20:32</a></code>–<code><a class="tc" href="https://www.youtube.com/watch?v=7xTGNNLPyMI&t=7648s" target="_blank" rel="noopener">2:07:28</a></code> про психологию LLM, рабочую память, токены на размышление и рваный интеллект). Критерий — выписаны 2–3 живых примера, которые ты уверенно пересказываешь на встрече без шпаргалки.</label></li><li><input type="checkbox" id="ck1"><label for="ck1"><strong>Вшить две метафоры в объяснение Экзоразума (сайт <code>brand-os.ru</code> и нетворкинг):</strong> использовать пары «смутное воспоминание в весах vs рабочая память на столе» (объясняет, зачем клиенту Уровня 1–2 собирать <code>profile.md</code> и папку фактов) и «швейцарский сыр» (объясняет, почему клиенту нужна система с проверкой вместо слепой веры в чат). Критерий — обе формулировки добавлены в материалы контура DIMA или шпаргалку нетворкинга.</label></li><li><input type="checkbox" id="ck2"><label for="ck2"><strong>Зафиксировать правило «вывод в конце, расчёты — в Python» в промптах НУ и агентов:</strong> проверить ключевые постановки (<code>nu-author</code>, <code>nu-verifier</code>, финансовые и метрические разборы), чтобы агент сначала выписывал факты и промежуточную логику, а оценку/вердикт ставил последней строкой, а подсчёты и проверки цифр прогонял кодом. Критерий — проверено на следующем модуле или разборе.</label></li><li><input type="checkbox" id="ck3"><label for="ck3"><strong>Учесть предел RLHF в треке «авторский стиль» (Компас №25–26):</strong> в работе над стилем (и на себе, и на Пикнике) не пытаться «уговорить» модель писать живо одними прилагательными — обязательно класть в рабочую память эталонные примеры фраз и просить 3–5 вариантов на человеческий отбор (опираясь на разрыв «оценивать проще, чем генерировать»). Критерий — метод проверен на текстах упаковки к 20.12.</label></li><li><input type="checkbox" id="ck4"><label for="ck4"><strong>Развести модели в ежедневном стеке по типу задачи:</strong> держать быстрый режим (обычный чат / лёгкая модель) для 80% рутинных правок и работы по готовым файлам, а thinking-режим (длинные цепочки RL) включать осознанно — для архитектуры, сложных разборов и проверки логики. Критерий — меньше потерь времени на ожидание и расфокуса во время работы агента.</label></li><li><input type="checkbox" id="ck5"><label for="ck5"><strong>Скачать исходную схему Excalidraw Карпатого:</strong> сохранить файл из описания в библиотеку студии как наглядный опорный лист для личной подготовки и внутреннего обучения (с учётом запрета <code>Educational Use Licensing</code> на внешнее коммерческое использование и редистрибуцию материалов).</label></li></ol><div class="copy-row"><button class="btn btn--ghost" data-copy-checklist><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="label">Скопировать список</span></button><span>Отметки сохраняются в этом браузере</span></div>
+<h3>Вопросы для стратегической рефлексии</h3>
+<ol class="questions">
+<li>В каких местах моих клиентских процессов (НУ, Экзоразум, Фабрика) я до сих пор требую от модели «выдать идеальный ответ с первого токена», вместо того чтобы дать ей рабочую память и шаги для проверки?</li>
+<li>Где в моей текущей работе я трачу время на борьбу с ограничениями RLHF (выжимаю «вкус» из одного промпта), хотя быстрее получить 4 черновых варианта и отобрать лучший глазами?</li>
+<li>Какое моё реальное «соотношение человек к агентам» сейчас: при каком количестве параллельных чатов и проектов я действительно контролирую «дырки в швейцарском сыре», а не просто пложу непроверенный текст?</li>
+<li>Как проще всего показать новому клиенту Экзоразума разницу между «голым ChatGPT» и «системой с рабочей памятью» за 3 минуты на живом созвоне — на примере его же документа?</li>
+</ol></section>
+    <p class="footer">Разбор 2026-12-01 · таймкоды открывают ролик на этой секунде</p>
+  </main>
+</div>
+<a class="to-top" href="#top" aria-label="Наверх"><svg viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></a>
+<script>// deconstructor — поведение страницы: тема, подсветка раздела, чек-лист, копирование.
+(function () {
+  const root = document.documentElement;
+  const key = root.dataset.key || 'razbor';
+
+  // Тема: выбор запоминается для всех разборов
+  const saved = localStorage.getItem('razbor-theme');
+  if (saved) root.dataset.theme = saved;
+  document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('razbor-theme', root.dataset.theme);
+    if (window.__mermaidRerender) window.__mermaidRerender();
+  }));
+
+  // Подсветка текущего раздела в оглавлении
+  const links = [...document.querySelectorAll('.toc nav a')];
+  const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.remove('is-active'));
+      const a = byId[e.target.id];
+      if (a) {
+        a.classList.add('is-active');
+        // Центрируем плашку только по горизонтали внутри ленты: scrollIntoView
+        // трогает и вертикаль и обрывает плавную прокрутку страницы к якорю
+        const nav = a.parentElement;
+        if (nav.scrollWidth > nav.clientWidth) {
+          const left = a.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+          nav.scrollTo({ left: left - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+        }
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('.block[id]').forEach(s => io.observe(s));
+
+  // Чек-лист: отметки хранятся в браузере, по ролику
+  const store = JSON.parse(localStorage.getItem('razbor-check-' + key) || '{}');
+  document.querySelectorAll('.checklist input').forEach((cb, i) => {
+    cb.checked = !!store[i];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      store[i] = cb.checked;
+      cb.closest('li').classList.toggle('done', cb.checked);
+      localStorage.setItem('razbor-check-' + key, JSON.stringify(store));
+    });
+  });
+  document.querySelectorAll('[data-copy-checklist]').forEach(b => b.addEventListener('click', () => {
+    const items = [...document.querySelectorAll('.checklist label')].map(l => '- [ ] ' + l.innerText.trim());
+    navigator.clipboard.writeText(items.join('\n')).then(() => {
+      const t = b.querySelector('.label');
+      const old = t.textContent; t.textContent = 'Скопировано'; setTimeout(() => (t.textContent = old), 1500);
+    });
+  }));
+
+  // Кнопка «наверх» появляется, когда читатель листает вверх, и не закрывает текст при чтении вниз
+  const top = document.querySelector('.to-top');
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) < 8) return;
+    top.classList.toggle('show', y > 900 && y < lastY);
+    lastY = y;
+  }, { passive: true });
+})();
+</script>
+<script type="module">
+  const blocks = [...document.querySelectorAll('pre.mermaid')];
+  if (blocks.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const draw = async () => {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        // Цвета подграфов задаёт MD (style …), они тёмные — поэтому схема всегда на тёмной подложке
+        const vars = true
+          ? { fontSize: '16px', background: '#070b13', primaryColor: '#14203a', primaryTextColor: '#e2e8f0', primaryBorderColor: '#38bdf8', lineColor: '#7d8ba3', secondaryColor: '#1a2238', tertiaryColor: '#0e1524', edgeLabelBackground: '#0d1422', textColor: '#cbd5e1' }
+          : { fontSize: '16px', primaryColor: '#eef4fb', primaryTextColor: '#0f172a', primaryBorderColor: '#0369a1', lineColor: '#64748b', edgeLabelBackground: '#ffffff' };
+        mermaid.initialize({ startOnLoad: false, theme: 'base', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', themeVariables: vars, flowchart: { useMaxWidth: true, nodeSpacing: 26, rankSpacing: 40, padding: 10, subGraphTitleMargin: { top: 6, bottom: 14 } } });
+        // Схема слева направо, ужатая под ширину блока, мельчит подписи — тогда рисуем её сверху вниз, слова те же
+        const LR = /^(\s*(?:flowchart|graph))\s+LR\b/m;
+        blocks.forEach(b => { b.removeAttribute('data-processed'); b.textContent = b.dataset.src; });
+        await mermaid.run({ nodes: blocks });
+        const redo = blocks.filter(b => {
+          const svg = b.querySelector('svg');
+          return svg && LR.test(b.dataset.src) && svg.viewBox.baseVal.width > b.parentElement.clientWidth * 1.1;
+        });
+        if (redo.length) {
+          redo.forEach(b => { b.removeAttribute('data-processed'); b.textContent = b.dataset.src.replace(LR, '$1 TD'); });
+          await mermaid.run({ nodes: redo });
+        }
+        fit();
+      };
+      // Схема не ужимается до нечитаемого (подписи от ~11px): если в ширину блока она влезает
+      // с масштабом от 0,65 — вписываем целиком, иначе держим 70% и листаем внутри бокса, над ней подсказка.
+      // Пересчёт при каждом изменении ширины окна: поворот телефона, сужение окна.
+      const fit = () => blocks.forEach(b => {
+        const svg = b.querySelector('svg');
+        if (!svg) return;
+        const wrap = b.parentElement;
+        const natural = svg.viewBox.baseVal.width;
+        const pad = 2 * parseFloat(getComputedStyle(wrap).paddingLeft || 0);
+        const room = wrap.clientWidth - pad;
+        if (room / natural < 0.65) {
+          svg.style.minWidth = Math.round(natural * 0.7) + 'px';
+          svg.style.maxWidth = 'none';
+        } else {
+          svg.style.minWidth = '0px';
+          svg.style.maxWidth = '';
+        }
+        const hint = wrap.previousElementSibling;
+        if (hint && hint.classList.contains('mermaid-hint')) hint.classList.toggle('show', svg.getBoundingClientRect().width > room + 2);
+        wrap.classList.add('is-fit');
+      });
+      let t;
+      addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 150); });
+      window.__mermaidRerender = draw;
+      await draw();
+    } catch (e) { /* без сети схема остаётся текстом */ }
+  }
+</script>
+</body>
+</html>

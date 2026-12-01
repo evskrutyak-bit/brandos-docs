@@ -1,0 +1,221 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Входящие · 2026-10-14</title><style>/* Вариант B — «Аврора»: мягкое свечение и стекло без размытия. Полупрозрачные слои над цветным небом. */
+:root{
+--bg:#0a0b1a;--surface:rgba(255,255,255,.045);--surface-solid:#14162b;--surface-2:rgba(255,255,255,.07);
+--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.16);
+--head:#ffffff;--strong:#f3f4ff;--text:#d6d9ee;--text-2:#b3b8d6;--text-3:#9298bd;
+--blue:#9db8ff;--on-blue:#0b1030;--green:#6ee7b7;--gold:#fcd34d;--red:#fda4af;--violet:#c4b5fd;
+--k-type:#e0e4ff;--k-src:#f9a8d4;--k-time:#a5f3fc;
+--radius:20px;color-scheme:dark;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",ui-rounded,"Segoe UI",sans-serif;
+--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+html{background:var(--bg)}
+body{color:var(--text);font:16px/1.6 var(--font);-webkit-text-size-adjust:100%;min-height:100vh;
+background:
+radial-gradient(520px 340px at 0% 0%,rgba(139,92,246,.30),transparent 70%),
+radial-gradient(460px 300px at 100% 40px,rgba(56,189,248,.20),transparent 70%),
+radial-gradient(600px 400px at 50% 110%,rgba(236,72,153,.10),transparent 70%),
+var(--bg);background-repeat:no-repeat}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+
+/* ---------- заголовки ---------- */
+h1{color:var(--head);font:750 clamp(25px,6.4vw,34px)/1.15 var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.wrap>h1{background:linear-gradient(100deg,#ffffff 20%,#d9ccff 60%,#bfe6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--text-3);font-size:14px;margin:-2px 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:18px;font-size:14px}
+.top a{color:var(--text-2);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;min-height:40px;display:inline-flex;align-items:center;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.top a.off{visibility:hidden}
+
+/* ---------- фильтр ---------- */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 18px;margin:-8px -10px 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.f{flex:none;font:600 14px var(--font);padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.f[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.f b{font-weight:700;margin-left:6px;opacity:.7}
+.fr{position:absolute;opacity:0;pointer-events:none}
+#f0:checked~.filters label[for=f0],#f1:checked~.filters label[for=f1],#f2:checked~.filters label[for=f2],#f3:checked~.filters label[for=f3],#f4:checked~.filters label[for=f4],#f5:checked~.filters label[for=f5],#f6:checked~.filters label[for=f6],#f7:checked~.filters label[for=f7],#f8:checked~.filters label[for=f8],#f9:checked~.filters label[for=f9],#f10:checked~.filters label[for=f10],#f11:checked~.filters label[for=f11],#f12:checked~.filters label[for=f12]{box-shadow:0 6px 20px -6px rgba(157,184,255,.7)}
+
+/* ---------- плитки: стекло без blur ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.tile{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;position:relative;
+background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 55%);border:1px solid var(--line);border-radius:var(--radius);
+padding:16px 16px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -18px rgba(0,0,0,.8);overflow:hidden}
+/* мягкое пятно цвета темы в углу */
+.tile::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;
+background:radial-gradient(closest-side,var(--glow),transparent);opacity:.55;pointer-events:none}
+/* приоритет — светящаяся точка-маяк в левом верхнем углу + тонкий край */
+.tile--red{border-left:2px solid rgba(253,164,175,.7)}.tile--gold{border-left:2px solid rgba(252,211,77,.7)}
+.tile--green{border-left:2px solid rgba(110,231,183,.7)}.tile--violet{border-left:2px solid rgba(196,181,253,.7)}
+.tile>summary{list-style:none;cursor:pointer;position:relative;z-index:1}.tile>summary::-webkit-details-marker{display:none}
+.tile .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tile .t{color:var(--head);font:700 17.5px/1.3 var(--display);margin-bottom:6px;letter-spacing:-.01em}
+.tile .s{color:var(--text-2);font-size:14.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile .more{display:inline-block;margin-top:12px;font-size:13px;font-weight:650;color:var(--blue);padding:6px 12px;border-radius:999px;background:rgba(157,184,255,.10);border:1px solid rgba(157,184,255,.22)}
+.tile[open] .more{display:none}.tile[open] .s{-webkit-line-clamp:unset}
+.tile .open{margin-top:12px;border-top:1px solid var(--line);padding-top:4px;position:relative;z-index:1}
+.tile .open .card{margin-top:12px}
+
+/* ---------- метки ---------- */
+.chip{font-size:12.5px;line-height:1;padding:6px 10px;border-radius:999px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line);white-space:nowrap}
+.chip--red{color:var(--red)}.chip--gold{color:var(--gold)}.chip--green{color:var(--green)}.chip--violet{color:var(--violet)}
+.tile{--c:#e2e8f0;--g1:#475569;--g2:#64748b;--glow:rgba(148,163,184,.25)}
+.tile[data-cat="AI"]{--c:#f5d0fe;--g1:#a855f7;--g2:#ec4899;--glow:rgba(168,85,247,.45)}
+.tile[data-cat="Контент и соцсети"]{--c:#ffe4e6;--g1:#f43f5e;--g2:#fb923c;--glow:rgba(244,63,94,.38)}
+.tile[data-cat="Tools"]{--c:#e0f2fe;--g1:#0ea5e9;--g2:#6366f1;--glow:rgba(14,165,233,.40)}
+.tile[data-cat="Железо"]{--c:#ffedd5;--g1:#f97316;--g2:#eab308;--glow:rgba(249,115,22,.40)}
+.tile[data-cat="Дизайн и сайты"]{--c:#ecfccb;--g1:#22c55e;--g2:#84cc16;--glow:rgba(132,204,22,.36)}
+.tile[data-cat="Бизнес"]{--c:#fef9c3;--g1:#ca8a04;--g2:#f59e0b;--glow:rgba(234,179,8,.36)}
+.tile[data-cat="Биохакинг"]{--c:#d1fae5;--g1:#10b981;--g2:#14b8a6;--glow:rgba(16,185,129,.38)}
+/* тема — градиентная пилюля */
+/* заливка притемнена слоем 50% чёрного, чтобы светлый текст держал контраст */
+.chip--theme{font-weight:700;color:var(--c);border:1px solid rgba(255,255,255,.18);
+background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),linear-gradient(120deg,var(--g1),var(--g2));
+text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 4px 14px -6px var(--g1)}
+/* тип — матовая пилюля, нижний регистр */
+.chip--type{color:var(--k-type);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+/* площадка — розовое свечение по контуру */
+.chip--src{color:var(--k-src);background:rgba(249,168,212,.08);border:1px solid rgba(249,168,212,.35);box-shadow:0 0 12px -5px #f472b6}
+/* время — моно, голубое */
+.tile .time{margin-left:auto;font:600 12.5px/1 var(--mono);color:var(--k-time);padding:6px 9px;border-radius:999px;background:rgba(165,243,252,.07)}
+
+/* ---------- неделя ---------- */
+.sec{color:var(--head);font:700 18px var(--display);letter-spacing:-.01em;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.sec b{font:700 13px var(--font);color:var(--on-blue);background:linear-gradient(120deg,#c4b5fd,#9db8ff);padding:4px 10px;border-radius:999px}
+.empty{color:var(--text-3);padding:30px 0;text-align:center}
+
+/* ---------- все дни ---------- */
+.day{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 60%);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 30px -18px rgba(0,0,0,.8)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;text-decoration:none;border-bottom:1px solid var(--line)}
+.dh .d{color:var(--head);font:700 17px var(--display)}
+.dh .cnt{flex:none;min-width:34px;height:34px;padding:0 9px;border-radius:999px;background:linear-gradient(120deg,#c4b5fd,#9db8ff);color:var(--on-blue);font-weight:750;font-size:15px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -6px rgba(157,184,255,.8)}
+.its{list-style:none}
+.it a{display:grid;grid-template-columns:50px 1fr;column-gap:10px;padding:12px 16px;text-decoration:none;border-top:1px solid var(--line);border-left:2px solid transparent}
+.it:first-child a{border-top:0}
+.it--red a{border-left-color:var(--red)}.it--gold a{border-left-color:var(--gold)}.it--green a{border-left-color:var(--green)}.it--violet a{border-left-color:var(--violet)}
+.it .tm{color:var(--k-time);font:600 13px var(--mono);padding-top:3px;grid-row:span 2}
+.it .tp{color:var(--k-src);font-size:12.5px;text-transform:lowercase}
+.it .nm{color:var(--strong);font-size:15.5px;line-height:1.4}
+
+/* ---------- карточка ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.meta{color:var(--text-3);font-size:14px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;
+background:linear-gradient(120deg,#c4b5fd,#9db8ff);color:var(--on-blue);font-weight:700;text-decoration:none;font-size:15px;box-shadow:0 8px 22px -8px rgba(157,184,255,.8)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025) 60%);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.card h2,.fold>summary{color:var(--head);font-weight:700}
+.card h2{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;color:#c9d6ff}
+.card--lead{background:linear-gradient(160deg,rgba(157,184,255,.16),rgba(196,181,253,.06) 60%);border-color:rgba(157,184,255,.3)}
+.card--lead p{color:var(--strong);font-size:17px}
+.card p+p{margin-top:10px}
+.card ul,.card ol,.fold ul,.fold ol{padding-left:22px}.card li,.fold li{margin:6px 0}.card li::marker,.fold li::marker{color:var(--violet)}
+.fold p+p,.fold p+ul,.fold ul+p{margin-top:8px}
+strong{color:var(--strong)}
+a{color:var(--blue);overflow-wrap:anywhere}
+code{font:13px var(--mono);background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere;color:#e9e6ff}
+pre{background:rgba(5,6,18,.65);border:1px solid var(--line);border-radius:14px;padding:42px 12px 12px;overflow-x:auto;margin:10px 0;position:relative}
+pre code{background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:6px;right:6px;font:600 12px var(--font);padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-solid);color:var(--text-2);cursor:pointer}
+blockquote{border-left:2px solid var(--violet);padding:4px 0 4px 14px;color:var(--text-2);font-style:italic;margin:8px 0}
+.quote{background:linear-gradient(160deg,rgba(196,181,253,.12),rgba(255,255,255,.02) 60%)}
+.quote p{color:var(--text-2);font-style:italic}
+.todo{list-style:none;padding:0!important}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+.todo input{width:20px;height:20px;margin-top:3px;accent-color:var(--green);flex:none}
+.todo li.done span{color:var(--text-3);text-decoration:line-through}
+.fold{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px}
+.fold>summary{list-style:none;cursor:pointer;padding:15px 44px 15px 18px;position:relative;min-height:48px;font-size:16px;font-weight:650}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--violet);
+border-bottom:2px solid var(--violet);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.fold[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.fold>.body{padding:0 18px 16px}
+.fold .fold{background:rgba(255,255,255,.04);margin-top:8px}
+.section-title{color:var(--text-3);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:26px 0 2px 4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.gallery img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.files li{font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line-2);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--head);background:rgba(255,255,255,.05)}
+.foot{color:var(--text-3);font-size:12.5px;margin-top:28px}
+/* ---------- правки после проверки на 375 ---------- */
+/* время — в правом верхнем углу плитки, не уходит на отдельную строку */
+.tile>summary{position:relative}
+.tile .time{position:absolute;top:0;right:0;margin:0}
+.tile .row{padding-right:76px}
+/* неделя: время с датой длиннее — плитки недели идут сразу после заголовка .sec */
+.sec+.grid .tile .row{padding-right:118px}
+/* раскрытая плитка: карточки без двойного отступа, колонка текста шире */
+.tile .open .card{padding:14px 12px}
+.tile .open .fold>summary{padding-left:12px}
+.tile .open .fold>.body{padding:0 12px 14px}
+.tile .open .card ul,.tile .open .card ol,.tile .open .fold ul,.tile .open .fold ol{padding-left:20px}
+.tile .open .card--lead p{font-size:16px}
+@media (max-width:420px){.tile{padding-left:14px;padding-right:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Свой цвет у каждой площадки и типа (решение Димы 27.11): по значению data-v */
+.chip--src[data-v="Telegram"]{color:#7cc7ff;border-color:rgba(56,170,240,.45);background:rgba(56,170,240,.12);box-shadow:0 0 10px rgba(56,170,240,.18)}
+.chip--src[data-v="YouTube"]{color:#ff8a8a;border-color:rgba(255,72,72,.45);background:rgba(255,72,72,.12);box-shadow:0 0 10px rgba(255,72,72,.18)}
+.chip--src[data-v="Instagram"]{color:#ff9ad5;border-color:rgba(236,72,153,.5);background:linear-gradient(90deg,rgba(236,72,153,.16),rgba(249,115,22,.12));box-shadow:0 0 10px rgba(236,72,153,.2)}
+.chip--src[data-v="Threads"]{color:#e5e7eb;border-color:rgba(229,231,235,.35);background:rgba(229,231,235,.08)}
+.chip--src[data-v="GitHub"]{color:#c4b5fd;border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.12)}
+.chip--src[data-v="Web"]{color:#5eead4;border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.1)}
+.chip--src[data-v="своё"]{color:#fcd34d;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.chip--type[data-v="идея"]{color:#fde68a;border-color:rgba(251,191,36,.35)}
+.chip--type[data-v="видео"],.chip--type[data-v="рилс"]{color:#fca5a5;border-color:rgba(248,113,113,.35)}
+.chip--type[data-v="репозиторий"]{color:#c4b5fd;border-color:rgba(167,139,250,.35)}
+.chip--type[data-v="статья"],.chip--type[data-v="книга"]{color:#99f6e4;border-color:rgba(45,212,191,.35)}
+.chip--type[data-v="голосовое"]{color:#86efac;border-color:rgba(74,222,128,.35)}
+.chip--type[data-v="задача"]{color:#fdba74;border-color:rgba(251,146,60,.35)}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a class="off">←</a><a href="index.html">Все дни</a><a href="2026-11-25.html">25.11 →</a></div>
+<h1>Входящие за 14 октября</h1>
+<p class="sub">14 октября 2026, среда · записей: 3</p>
+<style>#f1:checked~.filters label[for=f1]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}#f1:checked~.list .tile:not([data-cat="Без темы"]),#f1:checked~.list .sec-empty-1{display:none}#f2:checked~.filters label[for=f2]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}#f2:checked~.list .tile:not([data-cat="Tools"]),#f2:checked~.list .sec-empty-2{display:none}#f0:checked~.filters label[for=f0]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}</style><input type="radio" name="f" id="f0" class="fr" checked><input type="radio" name="f" id="f1" class="fr"><input type="radio" name="f" id="f2" class="fr"><div class="filters"><label class="f" for="f0">Все<b>3</b></label><label class="f" for="f1">Без темы<b>2</b></label><label class="f" for="f2">Tools<b>1</b></label></div>
+<div class="list grid"><details class="tile tile--gold" data-cat="Tools"><summary><div class="row"><span class="chip chip--theme" data-v="Tools">Tools</span><span class="chip chip--type" data-v="видео">видео</span><span class="chip chip--src" data-v="YouTube">YouTube</span><span class="time">13:20</span></div><div class="t">Obsidian: из хаоса заметок в систему задач — базы данных на практике</div><div class="s">Обзор Bases в Obsidian: база — вид на заметки, отобранные фильтром; фильтры для всех видов и для одного вида, группировка, канбан, формулы, в том числе логические.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-10-14-1320-видео-Obsidian-базы-данных-на-практике"><div class="meta">Tech Talk (Вовломов) · 2026-10-14 13:20</div><a class="btn" href="https://youtu.be/RbSFkEmkYT0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Видео вышло 09.10.2026, 16:48.</p>
+<p>Bases — встроенная функция Obsidian.</p>
+<p>База не хранит данные, она показывает заметки, отобранные фильтром; отсечённое никуда не девается.</p>
+<p>Надёжнее фильтровать по папке: фильтр по полю теряет заметки с незаполненным полем.</p>
+<p>Есть фильтры для всех видов и для конкретного вида, группировка, канбан (карточку перетащил — поле изменилось), формулы, в том числе логические «если — то».</p></section><section class="card quote"><h2>Комментарий Димы</h2><p>Прислал как пример того, во что превращается Obsidian: «стал как Notion».</p></section><div class="section-title">Подробно</div><details class="fold"><summary>Расшифровка</summary><div class="body"><p>Автосубтитры YouTube, без правки.</p>
+<p>[00:00] Каналток сердечно приветствует вас. Сегодня мы разберёмся с базами данных в Обсидиан. Я вообще безмерно люблю эту программу и считаю, что жить без неё невозможно. Поэтому время от времени делаю и буду делать видео о том, о чём, как мне кажется, не делать видео нельзя. Ну, касаемо Обсидиан. [музыка] Собственно, базы данных в Обсидиан были, но с помощью внешних плагинов. И просмотрщики изображений были, и карточки канбан были, но тоже только с помощью внешних плагинов. А теперь это всё реализовано посредством внутренней логики программы. И, собственно, появление баз данных, на мой взгляд, выводит обсидиан на совершенно новый уровень. Теперь это полноценный. Доб,</p>
+<p>[00:47] конечно, не дотягивает, но то ли ещё будет. Вообще базы данных появились в Обсидиан давно, оказывается, ещё год назад. Но я как-то проходил мимо и боюсь, что вы тоже могли не обратить на них внимания. А если даже обратили, то в этом видео я расскажу о них достаточно подробно, и, возможно, вы почерпнёте для себя что-то новое. Ну, давайте сначала о том, что появилось в Обсидиан сравнительно недавно, хотя вы, наверное, это видели. По меньшей мере, то, что тут изменилась работа с изображениями. Наконец-то их можно спокойно увеличивать, уменьшать, а главное, появился просмотрщик. То есть такой красивый разворот изображения во весь экран. Не прошло, что называется, и</p>
+<p>[01:33] 5 лет, но лучше поздно, чем никогда. А ещё тут появилась возможность выделять текст разным цветом без добавления дополнительных CSS-тегов. Просто ставите два знака равно и выбираете, какой цвет вам нужен. Если нужно выделить не весь абзац, то ставите два знака равно в конце нужного блока. То есть как бы закрывающий тег тоже давно напрашивалось. Есть ещё ряд небольших нововведений в последних обновлениях, но мы всё-таки зашли сюда не за этим. Итак, базы данных. Файл с расширением Base. Те, кто работал с Ntion или Air Table, примерно понимают, что это такое и что это вам даёт. Как и любая база данных - это, по сути, таблица, где вы можете очень тонко настраивать отображение и взаимодействие данных. Например, можно</p>
+<p>[02:19] группировать их по определённым категориям. В данном случае мы делим строки по степени срочности выполнения высокая, низкая, средняя. Либо мы можем фильтровать данные, причём фильтровать их очень тонко. Собственно, фильтры - это главное, что здесь есть. Далее мы можем настраивать представление, ну, то есть настроить несколько таблиц так, чтобы не приходилось всякий раз перебирать фильтры внутри таблицы. Данные также взаимодействуют. поменяли приоритет. В строке срочность поменялось значение на высокое. И вот, например, представление, где выбраны все данные со статусом высокая срочность. А вот представление, где выбрано всё, что не выполнено. Отмечаем, что это выполнено, и строка отсюда пропадает. А в основной</p>
+<p>[03:05] таблице, ну, то есть в основном представлении у нас появляется галочка напротив выполнена. Ну и, естественно, формулы. Это, конечно, не Excel и не Air Table, но формулы здесь есть. В данном случае это простая формула, которая выводит в графу срочность разные значения в зависимости от того, что стоит в графе приоритет. Ну и так далее. Давайте разбираться. Вообще возможность создать базу, оказывается, появилась здесь на странице новой вкладки, но узнал я об этом буквально пару недель назад, хотя надписи этой уже год. Кстати, здесь же появилась возможность создать холст, то есть неограниченное пространство для ведения проекта. Это я тоже не замечал, и это, на самом деле, тоже очень удобно, но предельно просто,</p>
+<p>[03:50] поэтому рассказывать я про это не буду. А вот про базу данных стоит рассказать, потому что там есть о чём рассказать, особенно если вы никогда не работали с базами данных. Итак, создаём базу данных, и она сразу включает в себя все заметки, которые есть у вас в Обсидиан. Поскольку база данных - это не таблица, куда вы переносите данные с помощью Ctrl C, Ctrl V. И только после этого они там появляются. А это таблица, в которой есть сразу всё, но большая часть этого скрыта. Вообще эту логику нужно один раз понять. И даже кажется, что ты её понимаешь, когда начинаешь взаимодействовать с базами данных. Но на самом деле глубокое понимание приходит потом. Можно сказать,</p>
+<p>[04:35] что ты в данном случае скульптор, который берёт кусок мрамора и отсекает всё ненужное, но при этом всё, что ты отсёк, никуда не девается, и ты можешь впоследствии собрать из этого что-то не менее значимое, чем статуя Давида. Поэтому, коль скоро мы назвали базу данных работа, давайте выберем только те заметки, которые находятся в папке работа. Всего у нас 144 заметки найдено в базе данных. А если мы поставим фильтр, где выберем только файлы из папки работа, то есть файл infolder работа, мы получим всего 123 записи. Как вы понимаете, остальные записи никуда не делись, и если мы поменяем фильтр, то получим другие записи. Это всё, что нужно знать о базе</p>
+<p>[05:20] данных. Теперь о том, как применить это в народном хозяйстве. Вариантов может быть много, но мы рассмотрим самый прямой и самый, наверное, действенный. А для этого создадим папку как раз в работе. темы. Не буду особо выдумывать. Предположим, мне нужна база по темам для новых роликов на канале. Изначально она у меня была в Ntion, потом в обсидиан в виде хаотичных заметок. И вот, наконец-то, она у меня появится опять в виде базы, но уже в обсидиан. Итак, создали папку и создаём тут новую заметку. Собственно, заметку по базам данных в обсидиан. Дальше можно писать текст. Это всё понятно. Какие-то наброски себе делать, это неважно. Важно, что сюда можно вставить свойства файла. Это было и раньше, но я не</p>
+<p>[06:05] находил этому особого применения. Теперь нахожу. Можно, например, добавить теги. Теги появятся в общем облаке тегов. Можно выбрать что-то из созданного ранее, либо добавить собственное свойство. Например, важность. Тут тип свойств. Важность - это у нас числа. В принципе, можно в данном случае выбрать текст, и он воспримет число просто как текст, но лучше, чтобы вид соответствовал данным. Дальше это вам даст больше возможности. Давайте ещё выставим деadлайн. Это у нас будет дата и время. Выбираем дату и время дедлайна. Ну давайте ещё добавим свойства готовности. Это у нас будет чекбокс. Здесь он называется флажок. В принципе, свойство можно свернуть. Ну и дальше вы</p>
+<p>[06:51] просто пишете заметку, даёте ссылку и так далее. Ну, обычные заметки в обсидиан. И давайте теперь создадим ещё одну базу и назовём её темы роликов. В принципе, мне кажется, базы лучше хранить в одном месте, но может быть я ошибаюсь. А это что? А это ничего. Итак, вот у нас база темы роликов. Сейчас здесь есть всё, что есть в обсидиан. Так что давайте выберем то, что нам нужно. Поэтому берём фильтр и все представления. Разницу сейчас объясню. Пока просто берём все представления и выбираем условия фильтрации, где файл расположен в папке Работа темы. Папка, которую мы создали и куда уже положили один файл. Собственно, вот он. В</p>
+<p>[07:36] принципе, тут можно выбирать всё, что угодно, например, наоборот, файлы, которые не находятся в какой-то папке, или, скажем, файлы, у которых есть property, то есть свойства, например, подтемы. Это файлы из другой моей базы, на которой я как раз экспериментировал. Но в данном случае проблема в том, что в базе у меня пять строк, а здесь всего четыре. И связано это с тем, что свойства под темы есть у всех записей, а вот заполнены графа только у четырёх. Поэтому одна из строк тут не появляется. А значит, самый проверенный способ заполучить все нужные записи - это взять их из определённой папки. И теперь добавляем свойства. А вернее, свойства у нас уже есть. Добавляем их в таблицу. Там у нас важность была deadлайн теги.</p>
+<p>[08:22] Вообще сюда не обязательно добавлять только то, что мы заполнили в изначальном файле. Можно добавить всё, что хотите. Просто значений не будет в этих столбцах. Но вы их можете заполнить уже в таблице. Есть предустановленные значение, например, дата создания или даты изменения, которые обсидиан подтягивает из системы. И мы там ещё придумали такую штуку, как готово. Столбцы достаточно легко поменять местами. Ну и главное достоинство подобных баз данных - это ситуация, что когда вы создаёте новую строку, в нашем случае это новая заметка, она наследует все родительские настройки. То есть, если мы создаём новую заметку, то она создаётся в той же папке. и с тем же набором свойств, что и остальные заметки таблиц. Собственно, свойства можно</p>
+<p>[09:09] указать здесь при создании, а можно позже в таблице. Смысл будет тот же. И вот заметка появилась в той же папке, что и первая, поскольку в настройках у нас стоит фильтр по этой папке. Ну и теперь, чтобы всё не создавать, давайте я перепрыгну в свою таблицу, которую уже создал, чтобы показать всё, что здесь есть. Как создавать подобные таблицы, я вам рассказал. Итак, тут есть сортировка. Это самое простое. Сортировка по какому-то параметру, например, по приоритету. И он сортирует от большего к меньшему или наоборот. В случае с текстом сортирует просто по алфавиту. Далее группы. Группа уже интереснее. Он группирует записи по какому-либо свойству. В данном случае мы выбрали по срочности. И видите, он разбил всё на три сегмента, поскольку в</p>
+<p>[09:55] срочности у нас три параметра. Ну и также, группируя по темам, он объединяет всё в сегменты. с единым параметром, а дальше уже можно отсортировать, например, по дате или другим свойствам. Фильтр давайте пока пропустим. Это оставим на сладкое. А пока по свойствам. В принципе, я показал, что это и какие бывают. Так вы можете редактировать те свойства, которые у вас уже есть. Если поменяете тип свойств, то впоследствии он выдаст предупреждение, что свойства надо обновить. В типах свойств всё вроде как понятно. Там единственное есть понятие список и теги, что, казалось бы, одно и то же, но теги он берёт из общего облака тегов во всём Obsidian. А список - это условно теги по данной конкретной таблице. Но по сути это то же самое.</p>
+<p>[10:42] Хотя нет, вы можете найти свойству список, какое-то иное применение, но мне кажется, кроме тегов сюда вставить нечего. Так, ну и теперь фильтры. Пожалуй, главное, что здесь есть, поскольку фильтрами вы как раз настраиваете таблицу. Значит, тут есть фильтры для всех представлений и для текущего представления. Можно сказать, что для всех представлений это как бы родительская настройка. Ну, то есть вы таким образом выбираете массив из общего объёма заметок в обсидиан, а потом уже работаете с ними в конкретной таблице. Тут у нас работают общие законы логики. То есть, например, сейчас выборка идёт только если верны оба параметра. То есть папка - это идея роликов, а файл имеет свойство подтемы. У нас осталось четыре</p>
+<p>[11:29] записи из пяти, поскольку в одной записи свойство подтемы не заполнено. А сейчас мы выбираем истина любое из, значит, работает и то, и то, и у нас появляются все пять записей. Ну, для общей выборки, то есть для всех представлений, лучше ставить широкие границы, а узкие настройки делать уже в представлениях. Поэтому к представлениям мы и переходим. Представление - это условно индивидуальная настройка таблицы. Тут проще показать, чем объяснить. Создали представление выполнено. Тут у нас все наши заметки, поскольку ничего ещё не отфильтровано. Быстро добавим свойства и установим фильтр для конкретного представления. Фильтр для всех представлений нам больше не нужен. Его можно закрывать. Мы уже выбрали массив,</p>
+<p>[12:15] который нас интересует. А в текущем представлении нам нужно оставить только записи, у которых параметр выполнено является, ну, как это называется, нажатый чекбокс. Ну, то есть мы выполняем какую-то работу, в данном случае делаем какой-то ролик, ставим галочку, что он выполнен, и он появляется в этой таблице, ну, точнее, в этом представлении. То есть вот во всей базе мы проставили три галочки, как будто выполнили три задания и получили в представлении выполнено три выполненных задания. А до этого я создал таблицу не выполнено, ну или не сделано, также с фильтром по чекбоксу. И когда я ставлю здесь чекбокс, эта строка отсюда пропадает. Она перескакивает в выполнено. Фильтров может быть несколько. Например, нам нужно посмотреть все выполненные задания по</p>
+<p>[13:02] цифровой безопасности. А есть у нас вообще такие? Да. Вот два по цифробезу. Теперь, чтобы не перенастраивать таблицу, создаём копию. Вот таким вот образом. Называем выполнено цифробес. И в фильтрах добавляем фильтр, где тема это может быть, например, не это, может быть, начинается с или заканчивается или, например, пустая. Но в нашем случае, где тема - это цифробес. Всё ниже следующая истина. Это значит, что строка должна иметь включённый чекбокс и тему цифробес. Если хотя бы одно условие не выполнено, строки в нашем представлении не будет. Ну вот две выполненные работы по теме цифробес. Ещё круто, что тут есть в представлениях</p>
+<p>[13:47] доски канбан. Классические, в общем-то, доски. Вот это с разбиением по стадиям работы. Когда вы кидаете карточку по столбцам, у неё, соответственно, меняется это свойство. Вот теперь это опять на стадии идеи. Как создают доски канбан? Достаточно просто. Создаёте доску канбан. Выбираете свойство, по которому будет сортироваться. В данном случае сортируем по темам. Глупо, но это для примера. В общем, так работают доски канбан в обсидиан. Ну и закончим мы формулами. Причём формулы здесь не только числовые, но и логические. Например, вот эта на самом деле формула. И выглядит она вот так. Если приоритет равен единице, то выводим высокое. Если приоритет равен двум или приоритет равен</p>
+<p>[14:32] трём, выводим среднее. Во всех остальных случаях низкое. Соответственно, поменяли здесь приоритет на двойку, срочность средняя, на восьмёрку низкая и так далее. Формула добавляется так: в свойствах добавить формулу названия. И вот такую формулу я написал не сам, а попросил чат GPT сделать это за меня. Что она считает? Она считает разницу между датой заведения заметки, а это, напомню, системная настройка, и датой последнего изменения. И вот выясняется, что все заметки уже 15 часов, как в работе. Причём она сделала формулу с округлением до часов. Ну, то есть я её попросил посчитать, сколько дней часов прошло с момента создания заметки до последнего изменения. Предполагаю, что</p>
+<p>[15:18] последнее изменение по любой заметке в данном случае будет включение галочки выполнено. Таким образом, мы узнаем, сколько часов мы работали над задачей с момента заведения задачи до момента, когда мы поставили галочку "выполнено". Не то чтобы это идеально рабочий вариант, но почему бы и нет. А вот мы создали новую задачу, и она в работе 0 дней и 0 часов. Вот такая вот история с базами данных обсидиан. И появление их не может не радовать. Если вдруг вы не пользуетесь Обсидиан, я думаю, настало время это изменить. У меня в нём теперь вся моя жизнь. И вот такие небольшие, но важные нововведения, которые не ломают продукт, а прямо вот добавляют именно то, что</p>
+<p>[16:03] давно было нужно, именно в том виде, в котором ты и представить себе не мог. Вот всё это, конечно, вызывает любовь и уважение. Так и передайте разработчикам любовь и уважение. На этом всё. Ставьте лайки этому видео. Когда буду натыкаться на что-то, что мне кажется невероятно важным, буду делать продолжение по обсидиану, даже несмотря на то, что оно может быть сильно просроченным, как это видео. Напомню, что этой функции уже год, но лучше поздно, чем никогда. Подписывайтесь на канал, ну и любите друг друга. Теперь это просто жизненно необходимо. И помните, в конечном итоге всё будет хорошо. А это говорю вам я, Вовломов, и канал Техток.</p></div></details></div></details><details class="tile tile--green" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="идея">идея</span><span class="chip chip--src" data-v="своё">своё</span><span class="time">14:00</span></div><div class="t">2026-10-14 1400 идея — ТЕСТ проверка базы</div><div class="s">Тестовая запись: проверить, что база показывает новое, канбан двигает статус.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-10-14-1400-идея-ТЕСТ-проверка-базы"><div class="meta">2026-10-14 14:00</div><section class="card card--lead"><h2>Суть</h2><p>Тестовая запись. Перетащи её в канбане в колонку «в работе» — поле <code>статус</code> в этой заметке должно смениться.</p></section></div></details><details class="tile tile--gold" data-cat="Без темы"><summary><div class="row"><span class="chip chip--type" data-v="статья">статья</span><span class="chip chip--src" data-v="Web">Web</span><span class="time">14:05</span></div><div class="t">2026-10-14 1405 статья — ТЕСТ материал к Пикнику</div><div class="s">Тестовая запись: материал для клиента должен попасть в вид «К клиентам», в группу picnic.</div><span class="more">Открыть</span></summary><div class="open" data-id="2026-10-14-1405-статья-ТЕСТ-материал-к-Пикнику"><div class="meta">2026-10-14 14:05</div><a class="btn" href="https://example.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>Открыть источник</a><section class="card card--lead"><h2>Суть</h2><p>Тестовая запись для вида «К клиентам».</p></section></div></details></div>
+</main><script>
+document.querySelectorAll('pre').forEach(function(p){
+  var b=document.createElement('button');b.className='copy';b.textContent='Копировать';
+  b.onclick=function(){navigator.clipboard.writeText(p.innerText.replace(/Копировать$/,'').trim()).then(function(){b.textContent='Скопировано';setTimeout(function(){b.textContent='Копировать'},1500)})};
+  p.appendChild(b);
+});
+document.querySelectorAll('.todo input').forEach(function(b,i){
+  var k='brain:'+b.closest('[data-id]').dataset.id+':'+i;
+  b.checked=localStorage.getItem(k)==='1';b.parentNode.classList.toggle('done',b.checked);
+  b.addEventListener('change',function(){localStorage.setItem(k,b.checked?'1':'0');b.parentNode.classList.toggle('done',b.checked)});
+});
+</script></body></html>
